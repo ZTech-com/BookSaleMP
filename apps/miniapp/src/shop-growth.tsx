@@ -324,6 +324,9 @@ function Report() {
       <Loaded state={useLoad<ShopReport>(`/trade/report?period=${period}`, true)}>
         {(r) => (
           <>
+            <h2>{t('report.cash')}</h2>
+            <Facts rows={[[t('report.total'), <b key="t" className="price">{money(r.total)}</b>], [t('report.quickRevenue'), `${money(r.quickRevenue)} · ${r.quickSales}`], [t('report.stock'), `${r.stockCount} · ${money(r.stockValue)}`]]} />
+            <h2>{t('report.online')}</h2>
             <Facts rows={[[t('report.revenue'), <b key="r" className="price">{money(r.revenue)}</b>], [t('app.ordersCount'), r.orders], [t('app.average'), money(r.average)], [t('app.quickSales'), r.quickSales]]} />
             <p className="muted">{t('app.reportHint')}</p>
             {table(t('app.topBooks'), r.top.map((b) => [b.title, `${b.count} · ${som(b.sum)}`]))}

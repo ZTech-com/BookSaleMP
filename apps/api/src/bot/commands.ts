@@ -14,6 +14,27 @@ export async function setupCommands(bot: Bot<Ctx>, deps: Deps) {
   await bot.api.setMyCommands(list('ru'), { language_code: 'ru' });
   if (deps.config.PUBLIC_URL) {
     await bot.api.setChatMenuButton({ menu_button: { type: 'web_app', text: deps.texts.t('uz', 'cmd.menuButton'), web_app: { url: `${deps.config.PUBLIC_URL}/app/?s=buyer` } } });
+    void moveMenuButtons(bot, deps).catch((err) => deps.log?.warn({ err }, 'Menyu tugmalarini yangilab bo‘lmadi'));
+  }
+}
+
+/**
+ * Server yoki manzil almashsa (masalan vaqtinchalik tunneldan doimiy domenga), foydalanuvchilar buni sezmasin:
+ * har bir chatdagi eski manzilli menyu tugmasi yangisiga almashtiriladi. Telegram chegarasi uchun sekin, fonda.
+ */
+async function moveMenuButtons(bot: Bot<Ctx>, deps: Deps) {
+  const url = deps.config.PUBLIC_URL!;
+  const saved = await deps.db.setting.findUnique({ where: { key: 'publicUrl' } });
+  if (saved?.value === url) return;
+  await deps.db.setting.upsert({ where: { key: 'publicUrl' }, create: { key: 'publicUrl', value: url }, update: { value: url } });
+  if (!saved) return;
+  const users = await deps.db.user.findMany({ where: { lastSection: { not: null }, botBlockedAt: null }, select: { telegramId: true, lastSection: true, language: true } });
+  for (const u of users) {
+    const section = u.lastSection === 'seller' || u.lastSection === 'admin' ? u.lastSection : 'buyer';
+    await bot.api.setChatMenuButton({
+      chat_id: Number(u.telegramId), menu_button: { type: 'web_app', text: deps.texts.t(u.language ?? 'uz', 'cmd.menuButton'), web_app: { url: `${url}/app/?s=${section}` } },
+    }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 50));
   }
 }
 

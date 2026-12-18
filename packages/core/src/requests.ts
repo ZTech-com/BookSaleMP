@@ -90,6 +90,7 @@ export async function answerRequest(db: PrismaClient, userId: string, requestId:
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM book_requests WHERE id = ${requestId}::uuid FOR UPDATE`;
     const { request, shop } = await shopRequest(tx, userId, requestId);
+    if (shop.plan !== 'PRO') throw new AppError('err.shopBasic');
     const offer = await tx.offer.findFirst({ where: { id: offerId, shopId: shop.id, archivedAt: null }, include: { book: true } });
     if (!offer) throw notFound();
     if (offer.status !== 'ACTIVE' || !offer.quantity || offer.book.status !== 'ACTIVE') throw new AppError('err.requestOffer');

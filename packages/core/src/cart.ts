@@ -31,6 +31,8 @@ export async function setCartItem(db: PrismaClient, userId: string, offerId: str
   await requireTrade(db);
   const offer = await db.offer.findUnique({ where: { id: offerId }, include: offerInclude });
   if (!offer || !sellable(offer) || !offer.quantity) throw new AppError('err.offerGone');
+  // Oddiy tarifdagi do'kon kitobini ko'rsatadi, lekin onlayn sotmaydi: xaridor do'konga borib oladi.
+  if (offer.shop.plan !== 'PRO') throw new AppError('err.shopBasic');
   // Do'kon egasi ham, xodimi ham o'z do'konidan buyurtma qilmaydi: savdo va reyting sun'iy oshmasin.
   if (offer.shop.ownerId === userId || (await db.shopMember.count({ where: { shopId: offer.shopId, userId } }))) throw new AppError('err.ownShop');
   if (quantity > offer.quantity) throw new AppError('err.notEnough', { title: offer.book.title, count: offer.quantity });

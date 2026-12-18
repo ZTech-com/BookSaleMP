@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as c from '@kb/contracts';
 import {
-  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, setMuted, editShop, listShopNotes, addShopNote, createTransferKey, inspectShop, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
+  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, setMuted, setShopPlan, editShop, listShopNotes, addShopNote, createTransferKey, inspectShop, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
   listOffers, listPublicShops, listShops, listStaff, loadAccess, myShop, notFound, publicShop, publishOffer, readStored, rejectShop,
   requirePermission, resumeShop, saveText, searchTexts, sessionUser, setLanguage, shopCertificate, shopDetails,
   suspendShop, tradeIsOpen, upsertUser, verifyInitData, AppError,
@@ -216,6 +216,10 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
     });
     app.put('/shops/:id', { schema: { params: c.idParams, body: c.shopEditBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
       await editShop(db, access, params.id, body);
+      return done;
+    });
+    app.put('/shops/:id/plan', { schema: { params: c.idParams, body: c.shopPlanBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
+      await setShopPlan(db, access, params.id, body.plan);
       return done;
     });
     app.get('/shops/:id/notes', { schema: { params: c.idParams, response: { 200: c.shopNoteList } } }, ({ access, params }) => listShopNotes(db, access, params.id));

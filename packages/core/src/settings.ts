@@ -51,6 +51,8 @@ const DEFAULTS: Settings = {
 };
 
 export const tradeIsOpen = (s: Settings) => s.tradeOpen && s.legalName.length >= 3 && s.legalTaxId !== '';
+/** Shu do'konda onlayn savdo bormi: platformada savdo ochiq va do'kon PRO tarifda. */
+export const shopTrades = (s: Settings, shop: { plan: string }) => tradeIsOpen(s) && shop.plan === 'PRO';
 
 export async function getSettings(db: Tx): Promise<Settings> {
   const rows = await db.setting.findMany();

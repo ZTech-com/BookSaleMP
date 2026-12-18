@@ -188,9 +188,10 @@ function Offer({ offer: o, title, me, go, distance }: { offer: CardOffer; title:
         )}
         <b>{o.shopName}{o.shopRating && ` ${t('app.rating', { rating: o.shopRating.rating.toFixed(1), count: o.shopRating.count })}`}</b>
         <span>{t(`region.${o.region}`)}, {o.address}{distance !== null && ` · 📍 ${km(distance)}`}</span>
-        <span>{t(o.today ? 'shop.openToday' : 'shop.closedToday')}</span>
-        {me.trade && o.deliveryFee !== null && <span>{t('cart.fromDelivery', { price: som(o.deliveryFee) })}</span>}
-        {me.trade && !own && (
+        <span>{t(o.today ? 'shop.openToday' : 'shop.closedToday')} · {t('offer.stock', { count: o.stock })}</span>
+        {!o.pro && <span className="muted">{t('offer.visitApp')}</span>}
+        {me.trade && o.pro && o.deliveryFee !== null && <span>{t('cart.fromDelivery', { price: som(o.deliveryFee) })}</span>}
+        {me.trade && o.pro && !own && (
           <div className="actions">
             <button disabled={busy} onClick={() => run(async () => { const { inCart, put } = await add(); await put(inCart + 1); setAdded(true); })}>{t(added ? 'app.addedMore' : 'cart.add')}</button>
             <button className="primary" disabled={busy} onClick={() => run(async () => { const { inCart, put } = await add(); if (!inCart) await put(1); go('buyer/cart'); })}>{t('cart.buyNow')}</button>

@@ -78,7 +78,9 @@ export const queueBody = z.object({ offerId: id });
 export const periodQuery = z.object({ period: z.enum(['today', 'week', 'month']).default('today') });
 const countRow = z.object({ title: z.string(), count: z.number() });
 export const shopReport = z.object({
-  orders: z.number(), revenue: z.number(), average: z.number(), quickSales: z.number(), top: z.array(countRow.extend({ sum: z.number() })), idle: z.array(countRow), wanted: z.array(z.object({ query: z.string(), count: z.number() })),
+  orders: z.number(), revenue: z.number(), average: z.number(), quickSales: z.number(),
+  /** Do'kondagi sotuv summasi, ombordagi kitoblar soni va qiymati, jami tushum (onlayn + do'kon). */
+  quickRevenue: z.number(), stockCount: z.number(), stockValue: z.number(), total: z.number(), top: z.array(countRow.extend({ sum: z.number() })), idle: z.array(countRow), wanted: z.array(z.object({ query: z.string(), count: z.number() })),
 });
 
 // ---------- Boshqaruv ----------

@@ -86,6 +86,7 @@ Har bosqich alohida: kod, test, e2e, hujjat, commit. Avvalgi ishlayotgan imkoniy
 | **B/E. Dizayn va xaridor** ✅ DESIGN.md, SVG ikonkalar, pastki panel, Loaded holatlari | `DESIGN.md` (tokenlar, shrift, bo'shliq, komponentlar), SVG ikonkalar, xaridorga pastki navigatsiya, hamma ekranda yuklanish, bo'sh va xato holatlari | 2–3 kun |
 | **F. Bot** ✅ buyruqlar, rolga qarab menyu tugmasi, startapp havolalari | Rolga qarab doimiy menyu, ilovaning kerakli bo'limiga to'g'ridan-to'g'ri havola | 1 kun |
 | **H. Ishga tushirish** | Server, domen, webhook rejimi, zaxira nusxa, monitoring, 100 ming kitobda tezlik sinovi, kompyuter uchun web panel | server tanlangach 2–3 kun |
+| **I. Tariflar** ✅ | Oddiy (kitob va son ko'rinadi, do'kondagi sotuv, hisob-kitob) va PRO (onlayn buyurtma, to'lov, yetkazish, komissiya, aksiya). Serverga sezilmay ko'chish: `docs/SERVERGA-KOCHISH.md` | bajarildi |
 
 Tavsiya etilgan tartib: **A → C → D → B/E → F → H**.
 - A birinchi, chunki xavfsizlik tekshirilmasdan yangi boshqaruv qo'shilmaydi.

@@ -113,7 +113,7 @@ function Seller({ shop, role, rights, trade, path, go, back }: { shop: OwnShop |
       </>
     );
   }
-  return <SellerShop shop={shop} role={role} rights={rights} trade={trade && shop.status === 'APPROVED'} path={path} go={go} back={back} />;
+  return <SellerShop shop={shop} role={role} rights={rights} trade={trade && shop.status === 'APPROVED' && shop.plan === 'PRO'} path={path} go={go} back={back} />;
 }
 
 /** Boshqaruvga kirish. Server login va akkaunt rolini o'zi tekshiradi, ilova faqat natijani ko'rsatadi. */

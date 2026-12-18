@@ -17,9 +17,26 @@ export default function ShopTools({ shop, superadmin, reload }: { shop: AdminSho
     <>
       <Inspect id={shop.id} />
       <Notes id={shop.id} />
+      {superadmin && shop.status === 'APPROVED' && <Plan shop={shop} reload={reload} />}
       {superadmin && <Edit shop={shop} reload={reload} />}
       {superadmin && (shop.status === 'APPROVED' || shop.status === 'SUSPENDED') && <Transfer id={shop.id} />}
     </>
+  );
+}
+
+/** Tarif: Oddiy (kitob, son, do'kondagi sotuv, hisob-kitob) yoki PRO (onlayn buyurtma, to'lov, yetkazish, komissiya, aksiya). */
+function Plan({ shop, reload }: { shop: AdminShop; reload(): void }) {
+  const { busy, error, run } = useAction();
+  const next = shop.plan === 'PRO' ? 'BASIC' : 'PRO';
+  return (
+    <section className="panel">
+      <h2>{t('plan.title')}: {t(`plan.${shop.plan}`)}</h2>
+      <p className="muted">{t(shop.plan === 'PRO' ? 'plan.proHas' : 'plan.basicHas')}</p>
+      <button className={next === 'PRO' ? 'primary' : ''} disabled={busy} onClick={() => run(async () => { await api(`/admin/shops/${shop.id}/plan`, 'PUT', { plan: next }); reload(); })}>
+        {t(next === 'PRO' ? 'plan.toPro' : 'plan.toBasic')}
+      </button>
+      <Problem text={error} />
+    </section>
   );
 }
 

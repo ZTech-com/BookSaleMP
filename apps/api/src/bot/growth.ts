@@ -1,7 +1,7 @@
 import { InputFile } from 'grammy';
 import {
   acceptQuote, AppError, bonusPage, myShop, BULK_FROM, channelPage, createList, createQuote, dropForm, formatDateTime, formatSom, getList, listToCart, myQuotes, parseList, type Period, PERIODS, readList,
-  regionKey, REGIONS, requireTrade, setAds, setForm, shopQuotes, shopReport, shopReportExcel, storefront,
+  getSettings, regionKey, REGIONS, requireTrade, shopTrades, setAds, setForm, shopQuotes, shopReport, shopReportExcel, storefront,
 } from '@kb/core';
 import { escapeHtml } from '@kb/i18n';
 import { type Ctx, html, t } from './context.ts';
@@ -159,6 +159,7 @@ async function report(ctx: Ctx, period: Period) {
   const list = (title: 'report.top' | 'report.idle' | 'report.wanted', rows: string[]) => rows.length > 0 && `${html(ctx, title)}\n${rows.slice(0, 5).map((x) => `• ${escapeHtml(x)}`).join('\n')}`;
   await render(ctx, [
     html(ctx, 'report.text', { period: t(ctx, `report.${period}`), revenue: formatSom(r.revenue), orders: r.orders, average: formatSom(r.average), quick: r.quickSales }),
+    html(ctx, 'report.money', { quickRevenue: formatSom(r.quickRevenue), total: formatSom(r.total), stockCount: r.stockCount, stockValue: formatSom(r.stockValue) }),
     list('report.top', r.top.map((b) => `${cut(b.title, 50)}: ${b.count}`)), list('report.idle', r.idle.map((b) => `${cut(b.title, 50)}: ${b.count}`)), list('report.wanted', r.wanted.map((b) => `${cut(b.query, 50)}: ${b.count}`)),
   ].filter(Boolean).join('\n\n'), [
     PERIODS.filter((p) => p !== period).map((p) => btn(t(ctx, `report.${p}`), `s:rep:${p}`)), [btn(t(ctx, 'report.excel'), `s:repx:${period}`), app(ctx, 'seller/report', t(ctx, 'report.full'))], homeRow(ctx, 's:more'),
@@ -180,7 +181,16 @@ async function channel(ctx: Ctx) {
 export async function shopGrowthCallback(ctx: Ctx, action: string, arg: string): Promise<boolean> {
   switch (action) {
     case 'more': {
-      const owner = (await myShop(ctx.deps.db, me(ctx)))?.role === 'OWNER';
+      const mine = await myShop(ctx.deps.db, me(ctx));
+      const owner = mine?.role === 'OWNER';
+      // Oddiy tarifda pul, aksiya va ulgurji so'rov yo'q: ular PRO da.
+      if (mine && owner && !shopTrades(await getSettings(ctx.deps.db), mine.shop)) {
+        await render(ctx, `${html(ctx, 'seller.moreTitle')}\n\n${html(ctx, 'plan.basicBot')}`, [
+          [btn(t(ctx, 'report.open'), 's:rep:today'), btn(t(ctx, 'channel.manage'), 's:ch')],
+          [app(ctx, 'seller/team', t(ctx, 'team.manage')), app(ctx, 'seller/branches', t(ctx, 'branch.manage'))], homeRow(ctx),
+        ]);
+        return true;
+      }
       await render(ctx, html(ctx, 'seller.moreTitle'), owner ? [
         [btn(t(ctx, 'seller.money'), 'o:mon'), btn(t(ctx, 'report.open'), 's:rep:today')], [btn(t(ctx, 'channel.manage'), 's:ch'), app(ctx, 'seller/promos', t(ctx, 'promo.manage'))], [app(ctx, 'seller/quotes', t(ctx, 'bulk.shopOpen'))],
         [app(ctx, 'seller/team', t(ctx, 'team.manage')), app(ctx, 'seller/branches', t(ctx, 'branch.manage'))], [app(ctx, 'seller/api', t(ctx, 'api.manage'))],

@@ -1,7 +1,7 @@
 import {
   type AppError, currentOffer, daysKey, type Draft, type Field, formatDateTime, formatHours, getDraft, getSettings, isField, isRegion, newOrderCount, openField,
   memberRoleKey, myShop, parseAddress, parseDays, parseHours, parseLocation, parseName, parsePhone, parseTaxId, pauseForms, reasonOf, REGIONS,
-  regionKey, removeMember, saveDocument, saveField, startApplication, stepNumber, submitApplication, tradeIsOpen, AppError as Failure,
+  regionKey, removeMember, saveDocument, saveField, startApplication, stepNumber, submitApplication, shopTrades, AppError as Failure,
 } from '@kb/core';
 import type { Shop, ShopMemberRole } from '@kb/db';
 import { escapeHtml, type TextKey } from '@kb/i18n';
@@ -32,9 +32,10 @@ export async function sellerHome(ctx: Ctx) {
   const reason = reasonOf(shop);
   const params = { name: shop.name, date: formatDateTime(shop.submittedAt), reason: typeof reason === 'string' ? reason : t(ctx, reason.t) };
   const app = [appButton(ctx, 'seller')];
-  const trade = shop.status === 'APPROVED' && tradeIsOpen(await getSettings(db));
+  const trade = shop.status === 'APPROVED' && shopTrades(await getSettings(db), shop);
+  // Oddiy tarif: do'kondagi sotuv va hisob-kitob. Onlayn buyurtma, to'lov va aksiya PRO da.
   const sales: Row[] = trade ? [[btn(t(ctx, 'seller.orders', { count: await newOrderCount(db, id) }), 'o:ls:new:0')], [btn(t(ctx, 'seller.sale'), 'o:qs'), btn(t(ctx, 'seller.requests'), 'o:rqs:0')], [btn(t(ctx, 'seller.more'), 's:more')]]
-    : shop.status === 'APPROVED' ? [[btn(t(ctx, 'seller.sale'), 'o:qs')]] : [];
+    : shop.status === 'APPROVED' ? [[btn(t(ctx, 'seller.sale'), 'o:qs'), btn(t(ctx, 'report.open'), 's:rep:today')], [btn(t(ctx, 'seller.more'), 's:more')]] : [];
   const books = [btn(t(ctx, 'seller.add'), 's:add'), btn(t(ctx, 'seller.books'), 's:bks:all:0')];
   if (shop.status === 'PENDING') await render(ctx, html(ctx, 'seller.homePending', params), [books, app, switchRow(ctx)]);
   else if (shop.status === 'REJECTED') await render(ctx, html(ctx, 'seller.homeRejected', params), [[btn(t(ctx, 'seller.fix'), 's:apply')], switchRow(ctx)]);
@@ -50,7 +51,7 @@ async function teamHome(ctx: Ctx, shop: Shop, role: ShopMemberRole) {
     await render(ctx, `${head}\n\n${html(ctx, 'team.closed')}`, [switchRow(ctx)]);
     return;
   }
-  const trade = tradeIsOpen(await getSettings(db));
+  const trade = shopTrades(await getSettings(db), shop);
   const orders = trade ? [btn(t(ctx, 'seller.orders', { count: await newOrderCount(db, ctx.access.user.id) }), 'o:ls:new:0')] : [];
   const app = [appButton(ctx, 'seller')];
   const leave = [btn(t(ctx, 'team.leave'), 's:leave')];

@@ -30,6 +30,12 @@ enum StaffRole {
   MARKETING
 }
 
+/// BASIC: kitoblar va soni, do'kondagi sotuv, hisob-kitob. PRO: onlayn buyurtma, to'lov, yetkazish, komissiya, aksiyalar.
+enum ShopPlan {
+  BASIC
+  PRO
+}
+
 enum ShopStatus {
   PENDING
   APPROVED
@@ -387,6 +393,7 @@ model Shop {
   @@index([status, submittedAt])
   @@index([taxId])
   /// Egasi bergan qo'shimcha huquqlar: managerReports, managerPromos, clerkCatalog.
+  plan        ShopPlan @default(BASIC)
   staffRights String[] @default([]) @map("staff_rights")
 
   @@map("shops")
@@ -747,6 +754,8 @@ model StockMovement {
   branchId  String      @map("branch_id") @db.Uuid
   delta     Int
   reason    StockReason
+  /// Do'kondagi sotuv summasi, tiyin.
+  amount    BigInt?
   actorId   String?     @map("actor_id") @db.Uuid
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
   offer     Offer       @relation(fields: [offerId], references: [id])
@@ -1695,6 +1704,8 @@ model ShopKey {
   shopId       String?   @map("shop_id") @db.Uuid
   /// Bo'lsa: bu parol yangi do'kon ochmaydi, shu do'konning egasini almashtiradi.
   transferShopId String? @map("transfer_shop_id") @db.Uuid
+
+  plan         ShopPlan  @default(BASIC)
 
   @@index([shopId])
   @@map("shop_keys")

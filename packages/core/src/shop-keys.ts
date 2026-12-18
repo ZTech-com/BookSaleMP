@@ -27,6 +27,8 @@ export interface ShopKeyInput {
   days: string;
   taxId: string;
   password: string;
+  /** Yangi do'kon tarifi. Berilmasa, Oddiy. */
+  plan?: 'BASIC' | 'PRO' | undefined;
 }
 
 /**
@@ -65,6 +67,7 @@ export async function createShopKey(db: PrismaClient, access: Access, input: Sho
   const data = {
     name: parseName(input.name), phone: parsePhone(input.phone), region: input.region, address: parseAddress(input.address),
     latitude, longitude, opensAt, closesAt, workDays: [...DAY_SETS[input.days as DaySet]], taxId: parseTaxId(input.taxId),
+    plan: input.plan === 'PRO' ? 'PRO' as const : 'BASIC' as const,
   };
   return db.$transaction(async (tx) => {
     await assertPasswordFree(tx, password);
@@ -176,7 +179,7 @@ export async function redeemShopKey(db: PrismaClient, userId: string, keyId: str
       const shop = await tx.shop.create({
         data: {
           ownerId: userId, phone: key.phone, opensAt: key.opensAt, closesAt: key.closesAt, workDays: key.workDays, taxId: key.taxId,
-          ...place, status: 'APPROVED', submittedAt: now, approvedAt: now,
+          ...place, plan: key.plan, status: 'APPROVED', submittedAt: now, approvedAt: now,
           members: { create: { userId, role: 'OWNER' } },
           branches: { create: { ...place, isDefault: true } },
         },

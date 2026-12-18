@@ -104,7 +104,11 @@ export async function shopReport(db: Tx, userId: string, period: Period, now = n
   const mine = sql`o.shop_id = ${shop.id}::uuid AND o.created_at >= ${from} AND ${counted}`;
   const [[sum], [quick], top, idle, wanted] = await Promise.all([
     db.$queryRaw<{ orders: number; revenue: bigint }[]>`SELECT count(*)::int AS orders, coalesce(sum(o.items_total - o.shop_discount), 0)::bigint AS revenue FROM orders o WHERE ${mine}`,
-    db.$queryRaw<{ count: number }[]>`SELECT coalesce(-sum(m.delta), 0)::int AS count FROM stock_movements m JOIN offers o ON o.id = m.offer_id WHERE o.shop_id = ${shop.id}::uuid AND m.reason = 'QUICK_SALE' AND m.created_at >= ${from}`,
+    db.$queryRaw<{ count: number; amount: bigint; stockCount: number; stockValue: bigint }[]>`
+      SELECT coalesce(-sum(m.delta), 0)::int AS count, coalesce(sum(m.amount), 0)::bigint AS amount,
+        (SELECT coalesce(sum(f.quantity), 0)::int FROM offers f WHERE f.shop_id = ${shop.id}::uuid AND f.archived_at IS NULL) AS "stockCount",
+        (SELECT coalesce(sum(f.quantity * coalesce(f.sale_price, f.price)), 0)::bigint FROM offers f WHERE f.shop_id = ${shop.id}::uuid AND f.archived_at IS NULL) AS "stockValue"
+      FROM stock_movements m JOIN offers o ON o.id = m.offer_id WHERE o.shop_id = ${shop.id}::uuid AND m.reason = 'QUICK_SALE' AND m.created_at >= ${from}`,
     db.$queryRaw<{ title: string; count: number; sum: bigint }[]>`
       SELECT max(i.title) AS title, sum(i.quantity)::int AS count, sum(i.price * i.quantity)::bigint AS sum FROM order_items i JOIN orders o ON o.id = i.order_id WHERE ${mine} GROUP BY i.book_id ORDER BY 2 DESC, 3 DESC LIMIT 20`,
     db.$queryRaw<{ id: string; views: number }[]>`
@@ -119,7 +123,7 @@ export async function shopReport(db: Tx, userId: string, period: Period, now = n
   const titles = new Map((await cards(db, idle.map((i) => i.id))).map((b) => [b.id, b.title]));
   const revenue = Number(sum!.revenue);
   return {
-    name: shop.name, from, orders: sum!.orders, revenue, average: sum!.orders ? Math.round(revenue / sum!.orders) : 0, quickSales: quick!.count,
+    name: shop.name, from, orders: sum!.orders, revenue, average: sum!.orders ? Math.round(revenue / sum!.orders) : 0, quickSales: quick!.count, quickRevenue: Number(quick!.amount), stockCount: quick!.stockCount, stockValue: Number(quick!.stockValue), total: revenue + Number(quick!.amount),
     top: top.map((r) => ({ ...r, sum: Number(r.sum) })), idle: idle.map((i) => ({ title: titles.get(i.id) ?? '—', count: i.views })), wanted,
   };
 }

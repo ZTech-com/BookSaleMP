@@ -4,7 +4,7 @@ import type { TextKey } from '@kb/i18n';
 import { type Access, requirePermission } from './access.ts';
 import { parsePhone, REGIONS } from './application.ts';
 import { bonusBalance, settleBonus } from './bonus.ts';
-import { cartByShop, type CartShop, requireTrade, singleShopTip } from './cart.ts';
+import { cartByShop, type CartShop, requireTrade, singleShopTip, unitPrice } from './cart.ts';
 import { AppError, type ErrorKey, notFound } from './errors.ts';
 import { tashkentNow } from './format.ts';
 import { commissionRate } from './finance.ts';
@@ -45,10 +45,10 @@ const RESTOCK = new Set<OrderStatus>(['REJECTED', 'CANCELLED', 'NOT_TAKEN']);
 export const ACTIVE_STATUSES = ['NEW', 'AWAITING_PAYMENT', 'ASSEMBLING', 'READY', 'SHIPPED', 'DELIVERED', 'DISPUTED'] as const satisfies readonly OrderStatus[];
 
 /** Taklif qatorini qulflab, qoldiqni o'zgartiradi. Yetmasa, hech narsa o'zgarmaydi. */
-export async function changeStock(tx: Tx, offerId: string, shopId: string, delta: number, reason: StockReason, actorId: string | null): Promise<void> {
+export async function changeStock(tx: Tx, offerId: string, shopId: string, delta: number, reason: StockReason, actorId: string | null, unit?: number): Promise<void> {
   const [row] = await tx.$queryRaw<{ quantity: number }[]>`SELECT quantity FROM offers WHERE id = ${offerId}::uuid FOR UPDATE`;
   if (!row || row.quantity + delta < 0) throw new AppError('err.offerGone', {}, 409);
-  await applyStock(tx, offerId, shopId, delta, reason, actorId);
+  await applyStock(tx, offerId, shopId, delta, reason, actorId, null, unit);
 }
 
 export const shopStaff = async (db: Tx, shopId: string) => (await db.shopMember.findMany({ where: { shopId }, select: { userId: true } })).map((m) => m.userId);
@@ -98,6 +98,7 @@ export async function checkout(db: PrismaClient, userId: string, input: Checkout
     await tx.$queryRaw`SELECT id FROM offers WHERE id IN (SELECT offer_id FROM cart_items WHERE user_id = ${userId}::uuid) ORDER BY id FOR UPDATE`;
     const chosen = new Map(input.shops.map((s) => [s.shopId, s]));
     const groups = (await cartByShop(tx, userId, region)).filter((g) => chosen.has(g.shop.id));
+    if (groups.some((g) => g.shop.plan !== 'PRO')) throw new AppError('err.shopBasic');
     if (!groups.length || groups.length !== chosen.size) throw new AppError('err.cartEmpty');
     const gone = groups.flatMap((g) => g.lines).find((l) => !l.available);
     if (gone) throw new AppError('err.notEnough', { title: gone.offer.book.title, count: gone.offer.quantity }, 409);
@@ -396,8 +397,8 @@ export async function quickSale(db: PrismaClient, userId: string, offerId: strin
     if (branchId) {
       const [row] = await tx.$queryRaw<{ quantity: number }[]>`SELECT quantity FROM offers WHERE id = ${offerId}::uuid FOR UPDATE`;
       if (!row || row.quantity < quantity) throw new AppError('err.offerGone', {}, 409);
-      await applyStock(tx, offerId, offer.shopId, -quantity, 'QUICK_SALE', userId, branchId);
-    } else await changeStock(tx, offerId, offer.shopId, -quantity, 'QUICK_SALE', userId);
+      await applyStock(tx, offerId, offer.shopId, -quantity, 'QUICK_SALE', userId, branchId, unitPrice(offer));
+    } else await changeStock(tx, offerId, offer.shopId, -quantity, 'QUICK_SALE', userId, unitPrice(offer));
     return { title: offer.book.title, left: (await tx.offer.findUniqueOrThrow({ where: { id: offerId } })).quantity };
   });
 }

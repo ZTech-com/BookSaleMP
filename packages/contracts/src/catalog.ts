@@ -47,7 +47,9 @@ export const bookCard = bookFields.extend({
   offers: z.array(z.object({
     id, shopId: id, shopName: z.string(), region: z.string(), address: z.string(), latitude: z.number(), longitude: z.number(), today: z.boolean(),
     price: z.number(), oldPrice: z.number().nullable(), condition, grade: grade.nullable(), note: z.string().nullable(), stale: z.boolean(), images: z.array(z.string()),
-    stock: z.number(), deliveryFee: z.number().nullable(), shopRating: z.object({ rating: z.number(), count: z.number() }).nullable(),
+    stock: z.number(), deliveryFee: z.number().nullable(),
+    /** PRO do'kon: savatga qo'shib onlayn buyurtma qilinadi. Aks holda xaridor do'konga borib oladi. */
+    pro: z.boolean(), shopRating: z.object({ rating: z.number(), count: z.number() }).nullable(),
   })),
 });
 export const favoriteBody = z.object({ on: z.boolean() });

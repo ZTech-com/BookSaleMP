@@ -31,7 +31,7 @@ for (const [i, name] of names.entries()) {
     data: {
       ownerId: owner.id, name, phone: `+99890123450${i}`, region: ['TAS', 'SA', 'QA', 'SU'][i]!, address: `Navoiy ko‘chasi ${i + 3}, bozor yonida`,
       latitude: 41.3, longitude: 69.2, opensAt: 540, closesAt: 1200, workDays: [1, 2, 3, 4, 5, 6], taxId: '301234567',
-      status: i === 0 ? 'PENDING' : 'APPROVED',
+      status: i === 0 ? 'PENDING' : 'APPROVED', plan: i === 3 ? 'BASIC' : 'PRO',
     },
   });
 }

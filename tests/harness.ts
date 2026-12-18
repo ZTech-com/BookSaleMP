@@ -135,7 +135,8 @@ export async function createWorld(env: Record<string, string> = {}): Promise<Wor
       const shop = await db.shop.create({
         data: {
           ...place, ownerId: user.id, name, phone: `+9989012${String(id).padStart(5, '0')}`, opensAt: 0, closesAt: 1440, workDays: [1, 2, 3, 4, 5, 6, 7], taxId: '301234567',
-          status: 'APPROVED', members: { create: { userId: user.id, role: 'OWNER' } }, branches: { create: { ...place, name, isDefault: true } },
+          // Sinovlarda savdo ochiq bo'lishi uchun PRO. Oddiy tarif alohida sinaladi.
+          status: 'APPROVED', plan: 'PRO', members: { create: { userId: user.id, role: 'OWNER' } }, branches: { create: { ...place, name, isDefault: true } },
         },
       });
       await owner.write('/start seller');

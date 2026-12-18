@@ -13,7 +13,7 @@ export function newPassword() {
   return [...bytes].map((b) => abc[b % abc.length]).join('');
 }
 
-const blank = { name: '', phone: '', region: 'TAS', address: '', location: '', hours: '9:00-20:00', days: 'monSat', taxId: '', password: '' };
+const blank = { name: '', phone: '', region: 'TAS', address: '', location: '', hours: '9:00-20:00', days: 'monSat', taxId: '', password: '', plan: 'BASIC' };
 
 export default function ShopKeys({ go }: { go: Go }) {
   const state = useLoad<ShopKeyItem[]>('/admin/shop-keys');
@@ -60,6 +60,11 @@ export default function ShopKeys({ go }: { go: Go }) {
             </Field>
           </div>
           {input('taxId', t('field.taxId'), { required: true, inputMode: 'numeric' })}
+          <Field label={t('plan.title')}>
+            <select value={form.plan} onChange={(e) => set({ plan: e.target.value })}>
+              {(['BASIC', 'PRO'] as const).map((p) => <option key={p} value={p}>{t(`plan.${p}`)}</option>)}
+            </select>
+          </Field>
           {input('password', t('keys.password'), { required: true, minLength: 8, autoComplete: 'off' })}
           <button type="button" onClick={() => set({ password: newPassword() })}>{t('keys.generate')}</button>
           <Problem text={error} />

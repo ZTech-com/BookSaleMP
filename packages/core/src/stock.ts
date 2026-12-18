@@ -6,8 +6,10 @@ import { AppError, notFound } from './errors.ts';
  * Qoldiq harakatini filiallarga taqsimlab yozadi. Taklif qatori chaqiruvchida qulflangan bo'lishi kerak.
  * Filial aytilmasa: qo'shilgani asosiy filialga tushadi, ayirilgani avval asosiy filialdan, keyin eng ko'p qolgan filialdan olinadi.
  */
-export async function applyStock(tx: Tx, offerId: string, shopId: string, delta: number, reason: StockReason, actorId: string | null, branchId?: string | null): Promise<void> {
+/** unit: do'kondagi sotuvda bir dona narxi (tiyin). Har yozuvga dona × narx summasi yoziladi: hisob-kitob shundan. */
+export async function applyStock(tx: Tx, offerId: string, shopId: string, delta: number, reason: StockReason, actorId: string | null, branchId?: string | null, unit?: number): Promise<void> {
   if (!delta) return;
+  const amount = (d: number) => (unit === undefined ? null : BigInt(unit * Math.abs(d)));
   if (branchId) {
     const branch = await tx.branch.findFirst({ where: { id: branchId, shopId, archivedAt: null } });
     if (!branch) throw notFound();
@@ -15,21 +17,21 @@ export async function applyStock(tx: Tx, offerId: string, shopId: string, delta:
       const row = await tx.stock.findUnique({ where: { offerId_branchId: { offerId, branchId } } });
       if ((row?.quantity ?? 0) + delta < 0) throw new AppError('err.branchStock', { count: row?.quantity ?? 0 }, 409);
     }
-    await tx.stockMovement.create({ data: { offerId, branchId, delta, reason, actorId } });
+    await tx.stockMovement.create({ data: { offerId, branchId, delta, reason, actorId, amount: amount(delta) } });
     return;
   }
   const branches = await tx.branch.findMany({ where: { shopId, archivedAt: null }, include: { stock: { where: { offerId } } } });
   const main = branches.find((b) => b.isDefault) ?? branches[0];
   if (!main) throw notFound();
   if (delta > 0) {
-    await tx.stockMovement.create({ data: { offerId, branchId: main.id, delta, reason, actorId } });
+    await tx.stockMovement.create({ data: { offerId, branchId: main.id, delta, reason, actorId, amount: amount(delta) } });
     return;
   }
   const order = [...branches].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || (b.stock[0]?.quantity ?? 0) - (a.stock[0]?.quantity ?? 0));
   let need = -delta;
   for (const branch of order) {
     const take = Math.min(need, branch.stock[0]?.quantity ?? 0);
-    if (take > 0) await tx.stockMovement.create({ data: { offerId, branchId: branch.id, delta: -take, reason, actorId } });
+    if (take > 0) await tx.stockMovement.create({ data: { offerId, branchId: branch.id, delta: -take, reason, actorId, amount: amount(take) } });
     need -= take;
     if (!need) return;
   }

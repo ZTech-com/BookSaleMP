@@ -3,7 +3,7 @@
 import { Prisma, type Tx } from '@kb/db';
 import { notFound } from './errors.ts';
 import { startOfToday } from './format.ts';
-import { getSettings, tradeIsOpen } from './settings.ts';
+import { getSettings, shopTrades } from './settings.ts';
 import { hasRight, myShop } from './team.ts';
 
 const DAY = 86_400_000;
@@ -23,7 +23,7 @@ async function managedShop(db: Tx, userId: string) {
 export async function shopToday(db: Tx, userId: string, now = new Date()) {
   const { shop, role } = await managedShop(db, userId);
   const from = startOfToday(now);
-  const trade = tradeIsOpen(await getSettings(db));
+  const trade = shopTrades(await getSettings(db), shop);
   const live = { shopId: shop.id, archivedAt: null };
   const [[sum], waiting, soldOut, lastOne, stale, offers, channel, payment] = await Promise.all([
     db.$queryRaw<{ orders: number; revenue: bigint }[]>`

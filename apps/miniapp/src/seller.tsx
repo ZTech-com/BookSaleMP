@@ -75,6 +75,13 @@ function Offers({ shop, owner, extra, trade, go }: { shop: OwnShop; owner: boole
       <h1>{shop.name}</h1>
       {shop.status !== 'APPROVED' && <p className="alert">{t(`status.${shop.status}`)}{shop.status === 'SUSPENDED' && shop.statusNote && `: ${shop.statusNote}`}</p>}
       {shop.status === 'APPROVED' && <Today go={go} filter={(filter) => set({ filter })} />}
+      {shop.status === 'APPROVED' && shop.plan === 'BASIC' && owner && (
+        <details className="panel">
+          <summary>{t('plan.basicTitle')}</summary>
+          <p>{t('plan.basicHas')}</p>
+          <p className="muted">{t('plan.proHas')}</p>
+        </details>
+      )}
       {/* Har kuni kerakli 3 ta amal ko'rinib turadi, qolgani "Ko'proq" ichida: ekran tugma devoriga aylanmaydi. */}
       {shop.status !== 'SUSPENDED' && (
         <div className="actions">
@@ -91,7 +98,7 @@ function Offers({ shop, owner, extra, trade, go }: { shop: OwnShop; owner: boole
             {shop.status === 'APPROVED' && <>
               {trade && <button onClick={() => go('seller/requests')}>{t('app.requests')}</button>}
               {trade && owner && <button onClick={() => go('seller/money')}>{t('app.money')}</button>}
-              {trade && may('report') && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
+              {may('report') && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
               {trade && may('promos') && <button onClick={() => go('seller/promos')}>{t('app.promos')}</button>}
               <button onClick={() => go('seller/channel')}>{t('app.channel')}</button>
               {trade && <button onClick={() => go('seller/quotes')}>{t('app.quotes')}</button>}

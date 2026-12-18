@@ -85,7 +85,7 @@ export function registerBuyer(plain: FastifyInstance, deps: Deps, botUsername: s
         id: o.id, shopId: o.shopId, shopName: o.shop.name, region: o.shop.region, address: o.shop.address, latitude: o.shop.latitude, longitude: o.shop.longitude,
         today: opensToday(o.shop), price: Number(o.salePrice ?? o.price), oldPrice: o.salePrice === null ? null : Number(o.price),
         condition: o.condition, grade: o.grade, note: o.note, stale: isStale(o), images: o.images.map((i) => i.imageId),
-        stock: o.quantity, deliveryFee: o.deliveryFee, shopRating: o.shopRating,
+        stock: o.quantity, deliveryFee: o.deliveryFee, pro: o.shop.plan === 'PRO', shopRating: o.shopRating,
       })),
     };
   });

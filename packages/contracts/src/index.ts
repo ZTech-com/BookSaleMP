@@ -66,13 +66,14 @@ export const publicShop = z.object({
   opensAt: z.number(), closesAt: z.number(), workDays: z.array(z.number()),
 });
 const reasonFields = { status: shopStatus, statusCode: z.string().nullable(), statusNote: z.string().nullable() };
-export const ownShop = publicShop.extend({ ...reasonFields, phone: z.string(), taxId: z.string(), submittedAt: z.iso.datetime() });
+export const ownShop = publicShop.extend({ ...reasonFields, phone: z.string(), taxId: z.string(), submittedAt: z.iso.datetime(), plan: z.enum(['BASIC', 'PRO']) });
 
 export const adminLoginBody = z.object({ login: z.string().min(1).max(200) });
 /** Superadmin tayyorlagan do'kon va uning paroli. Tekshiruv serverda, bu yerda faqat hajm chegarasi. */
 export const shopKeyBody = z.object({
   name: z.string().max(200), phone: z.string().max(40), region: z.string().max(4), address: z.string().max(400), location: z.string().max(500),
   hours: z.string().max(20), days: z.string().max(10), taxId: z.string().max(30), password: z.string().max(100),
+  plan: z.enum(['BASIC', 'PRO']).default('BASIC'),
 });
 export const shopToday = z.object({
   role: z.enum(['OWNER', 'MANAGER', 'CLERK']), orders: z.number(), revenue: z.number().nullable(), waiting: z.number(), soldOut: z.number(), lastOne: z.number(), stale: z.number(), offers: z.number(),
@@ -85,7 +86,8 @@ export const staffRightsBody = z.object({ rights: z.array(z.enum(['managerReport
 export const mutedBody = z.object({ muted: z.array(z.enum(['daily', 'stock'])).max(2) });
 export const priceHint = z.object({ shops: z.number(), min: z.number().nullable(), median: z.number().nullable(), max: z.number().nullable() });
 export type PriceHint = z.infer<typeof priceHint>;
-export const shopEditBody = shopKeyBody.omit({ password: true });
+export const shopEditBody = shopKeyBody.omit({ password: true, plan: true });
+export const shopPlanBody = z.object({ plan: z.enum(['BASIC', 'PRO']) });
 export const shopNoteBody = z.object({ text: z.string().max(1000) });
 export const shopNoteList = z.array(z.object({ id: z.string(), text: z.string(), author: z.string(), createdAt: z.iso.datetime() }));
 export const inspectQuery = z.object({ view: z.enum(['offers', 'orders', 'team']), page: z.coerce.number().int().min(0).max(10_000).default(0) });

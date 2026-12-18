@@ -2,7 +2,7 @@ import { InlineKeyboard } from 'grammy';
 import type { InlineQueryResult } from 'grammy/types';
 import {
   authorNames, type BookCardRow, bookCard, type BookFilter, categoryName, complain, COMPLAINT_REASONS, countView, dropForm, opensToday, formatSom, getForm, getSettings,
-  imageKey, isIsbn, listCategories, listFavorites, logSearch, normalizeBarcode, notFound, publicCollection, publicShop, regionKey, searchBooks, setFavorite, setForm, storefront, tradeIsOpen, AppError,
+  imageKey, isIsbn, listCategories, listFavorites, logSearch, normalizeBarcode, notFound, publicCollection, publicShop, regionKey, searchBooks, setFavorite, setForm, storefront, shopTrades, tradeIsOpen, AppError,
 } from '@kb/core';
 import type { ComplaintReason } from '@kb/db';
 import { escapeHtml, type LangCode, type TextKey } from '@kb/i18n';
@@ -119,10 +119,12 @@ async function showOffer(ctx: Ctx, id: string, photo: number) {
     `<b>${html(ctx, 'price.som', { price: formatSom(offer.salePrice ?? offer.price) })}</b>${offer.salePrice === null ? '' : ` <s>${formatSom(offer.price)}</s>`}\n${conditionText(ctx, offer)}`,
     offer.note && escapeHtml(cut(offer.note, 300)),
     `🏪 ${escapeHtml(shop.name)}\n📍 ${t(ctx, regionKey(shop.region))}, ${escapeHtml(cut(shop.address, 150))}\n${opensToday(shop) ? t(ctx, 'shop.openToday') : t(ctx, 'shop.closedToday')}`,
+    shop.plan === 'PRO' ? '' : html(ctx, 'offer.visit', { count: offer.quantity, phone: shop.phone }),
   ].filter(Boolean).join('\n\n');
   const index = Math.min(photo, Math.max(0, images.length - 1));
   // Savat va rasmiylashtirish ilovada: ilova bo'lmasa, tugma ham ko'rinmaydi.
-  const trade = Boolean(ctx.deps.config.PUBLIC_URL) && shop.ownerId !== ctx.access.user.id && tradeIsOpen(await getSettings(ctx.deps.db));
+  const pro = shopTrades(await getSettings(ctx.deps.db), shop);
+  const trade = Boolean(ctx.deps.config.PUBLIC_URL) && shop.ownerId !== ctx.access.user.id && pro;
   const cart = appButton(ctx, 'buyer/cart');
   await renderPhoto(ctx, images[index]?.imageId ?? offer.book.coverImageId, caption, [
     pager(`b:of:${id}`, index, 1, images.length),

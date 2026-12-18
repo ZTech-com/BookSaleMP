@@ -121,3 +121,18 @@ export async function inspectShop(db: PrismaClient, access: Access, shopId: stri
     })),
   };
 }
+
+/** Tarifni superadmin o'zgartiradi. BASIC ga o'tganda eski buyurtmalar o'z yo'lida tugaydi, yangisi ochilmaydi. */
+export async function setShopPlan(db: PrismaClient, access: Access, shopId: string, plan: 'BASIC' | 'PRO') {
+  requireSuperadmin(access);
+  await db.$transaction(async (tx) => {
+    const before = await tx.shop.findUnique({ where: { id: shopId } });
+    if (!before) throw notFound();
+    if (before.plan === plan) return;
+    await tx.shop.update({ where: { id: shopId }, data: { plan } });
+    // Oddiy tarifdagi do'kon kitobi savatlarda qolmasin: xaridor rasmiylashtirishda xatoga duch kelmaydi.
+    if (plan === 'BASIC') await tx.cartItem.deleteMany({ where: { offer: { shopId } } });
+    await audit(tx, { actorId: access.user.id, action: 'shop.plan', entity: 'shop', entityId: shopId, before: { plan: before.plan }, after: { plan } });
+    await enqueue(tx, [before.ownerId], { key: plan === 'PRO' ? 'notify.planPro' : 'notify.planBasic', params: { name: before.name } });
+  });
+}
