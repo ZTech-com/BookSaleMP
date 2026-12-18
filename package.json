@@ -1,0 +1,45 @@
+{
+  "name": "kitobbor",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run db:generate",
+    "dev": "node scripts/dev.ts",
+    "start:api": "node apps/api/src/main.ts",
+    "start:worker": "node apps/worker/src/main.ts",
+    "build": "npm run build -w @kb/miniapp",
+    "db:generate": "prisma generate --config packages/db/prisma.config.ts",
+    "db:migrate": "prisma migrate deploy --config packages/db/prisma.config.ts",
+    "setup:bot": "node scripts/setup-bot.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/miniapp/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "zip": "node scripts/zip.ts",
+    "init": "node scripts/init-env.ts",
+    "preview": "node tests/preview.ts",
+    "e2e": "node tests/e2e.ts",
+    "bench": "node tests/bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pdfkit": "^0.17.7",
+    "embedded-postgres": "^18.7.0-beta.19",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "write-excel-file": "^4.1.17"
+  },
+  "dependencies": {
+    "prisma": "^7.10.1"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
+  }
+}

@@ -1,0 +1,60 @@
+# Loyiha o'z tarmog'i va o'z bazasida ishlaydi. Tashqariga faqat 127.0.0.1:PORT ochiladi.
+name: kitobbor
+
+x-app: &app
+  build: { context: ., dockerfile: infra/Dockerfile }
+  image: kitobbor:latest
+  env_file: .env
+  environment: &env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://kitobbor:${POSTGRES_PASSWORD:?npm run init ni bajaring}@db:5432/kitobbor
+    UPLOAD_DIR: /data/uploads
+    HOST: 0.0.0.0
+    PORT: 3100
+  volumes: ["uploads:/data/uploads"]
+  networks: [internal]
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+services:
+  db:
+    image: postgres:18
+    environment: { POSTGRES_USER: kitobbor, POSTGRES_DB: kitobbor, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql"]
+    networks: [internal]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U kitobbor"], interval: 5s, retries: 20 }
+
+  migrate:
+    <<: *app
+    command: npm run db:migrate
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${PORT:-3100}:3100"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+
+  worker:
+    <<: *app
+    command: node apps/worker/src/main.ts
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  backup:
+    image: postgres:18
+    command: bash /backup.sh loop
+    environment: { PGHOST: db, PGUSER: kitobbor, PGDATABASE: kitobbor, PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["./infra/backup.sh:/backup.sh:ro", "./backups:/backups", "uploads:/uploads:ro"]
+    networks: [internal]
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+networks:
+  internal:
+volumes:
+  db:
+  uploads:

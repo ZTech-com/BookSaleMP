@@ -1,0 +1,93 @@
+# O'zgarishlar
+
+## 0.6.0: 6-bosqich, Kengayish
+
+- Do'kon jamoasi: egasi havola bilan menejer va sotuvchi taklif qiladi. Sotuvchi faqat buyurtma va do'kondagi sotuvni, menejer pul, hisobot, promokod va jamoadan boshqasini ko'radi. Xodim botdan o'zi chiqib keta oladi.
+- Filiallar: har filialda kitob soni alohida. Filialdan filialga ko'chirish, tez sotuvda filial tanlash. Buyurtma avval asosiy filialdan, keyin eng ko'p qolgan filialdan ayiriladi. Xaridor do'kon sahifasida filiallarni ko'radi.
+- Kitob sahifasida "Eng yaqinini ko'rsat": masofa telefonning o'zida hisoblanadi, joylashuv serverga yuborilmaydi.
+- Kitobning haqiqiy og'irligi: do'kon yozsa, yetkazish narxi shundan hisoblanadi.
+- "Topib bering" xabarlari: do'kon butun respublika, faqat o'z viloyati yoki xabarsiz tanlaydi.
+- Yetkazish manzilida tumanlar ro'yxati (yozish ham mumkin).
+- AI yordamchi (Claude): xaridor oddiy so'z bilan so'raydi, faqat sotuvdagi kitoblar sababi bilan taklif qilinadi. Narx va mavjudlik bazadan. Sotuvchiga tavsif va kanal posti qoralamasi. Kunlik limit va oylik dollar chegarasi. Kalit bo'lmasa yoki o'chiq bo'lsa, umuman ko'rinmaydi. Odatda o'chiq.
+- Tashqi API (`/v1`): do'kon o'z dasturidan (1C, kassa) narx va qoldiqni yangilaydi, buyurtmalarni o'qiydi. Kalit ilovada yaratiladi, bir marta ko'rinadi, bekor qilinadi. Tavsif: `/v1/openapi.json`, `docs/API.md`.
+- Boshqaruv: foydalanuvchini topish, sabab va muddat bilan bloklash, blokdan chiqarish, rasmiy so'rov bo'yicha ma'lumot nusxasi. Bloklangan odam sababni ko'radi.
+- Shubhali holatlar (har soat): xodim o'z do'konidan buyurtma yoki sharh, ko'p bekor qilish, bitta telefonda ko'p hisob, ko'p rad etish. Signal faqat ko'rsatiladi, hech kim o'zi bloklanmaydi.
+- Do'kon kartasida 30 kunlik ko'rsatkichlar: buyurtma, rad, kechikish, javob vaqti, reyting.
+- Yetkazish xizmatlari bilan ulanish yo'q (rasmiy hujjat va shartnoma kerak). Tariflarni usul va viloyat bo'yicha yoqib o'chirish oldingidek ishlaydi.
+- Migratsiya `20261224090000_expand` faqat qo'shadi. 0.5.0 bazasida sinaldi: qatorlar, qoldiq, 12 trigger joyida, yangi CHECK shartlari ishlaydi.
+- Test: ertalabki xabar sinovi soat 09:30 dan oldin yiqilardi (vaqtga bog'liq edi), tuzatildi.
+
+## 0.5.0: 5-bosqich, O'sish
+
+- Maktab ro'yxati: matn, Excel yoki rasmdan kitoblar topiladi va eng kam do'kondan savatga yig'iladi. 11 nusxadan boshlab do'konlardan ulgurji narx so'raladi.
+- Sevimli kitob arzonlashsa yoki qayta sotuvga chiqsa, xabar keladi.
+- Do'kon kanali: yangi kitob va chegirmalar jadval bo'yicha chiqadi, oldindan ko'rish va tahrirlash, tugaganda "Tugadi", har post bo'yicha ochilish, savat va buyurtma soni.
+- Aksiyalar: do'kon va platforma promokodi, to'plam narxi, bepul yetkazish.
+- Bonus ballari va do'st taklifi. Odatda o'chiq.
+- Xabar tarqatish: guruh tanlash, o'ziga sinash, son va kod bilan tasdiqlash, to'xtatish va davom ettirish. Haftasiga ko'pi bilan 2 ta reklama, o'chirish tugmasi har xabarda.
+- Bosh sahifada bannerlar ("Reklama" belgisi bilan) va to'plamlar.
+- Reklama havolalari: har havola nechta odam, xaridor va aylanma keltirgani.
+- Analitika, do'kon hisoboti va Excel, superadminga 9:00 da, do'konga 21:00 da kun yakuni.
+- Worker yuboradigan hamma xabar bitta hisoblagichdan o'tadi: sekundiga 25 tadan oshmaydi.
+- Migratsiya `20261222090000_growth` jadval va ustun qo'shadi, ikkita CHECK shartini kengaytiradi. 0.4.0 bazasida sinaldi: buyurtma, komissiya va sevimlilar joyida.
+
+Hali yo'q: AI yordamchi, filiallar, yetkazish xizmatlari bilan ulanish (6-bosqich).
+
+## 0.4.0: 4-bosqich, Pul
+
+- Onlayn to'lov: Click (Prepare, Complete) va Payme (Merchant API ning hamma metodi). Pul to'g'ridan-to'g'ri do'kon hisobiga tushadi.
+- Do'kon kalitlarni ilovada kiritadi, ular shifrlanadi va qaytib ko'rsatilmaydi. Sinov to'lovi o'tmaguncha xaridorlarga ochilmaydi.
+- Imzo, summa va buyurtma har so'rovda tekshiriladi. Takroriy va parallel so'rov pulni ikki marta hisoblamaydi.
+- "To'lov kutilmoqda" holati, eslatma, muddati o'tsa o'zi bekor bo'ladi. Ishonchli do'konga darhol to'lash mumkin.
+- Bekor bo'lgan to'langan buyurtma uchun qaytarish majburiyati: do'konga xabar, 3 kunda bir eslatma, superadminga ogohlantirish.
+- 3 ta buyurtmasini olmagan xaridor endi onlayn to'lab buyurtma bera oladi.
+- Payme yuborgan soliq cheki buyurtmaga o'zi biriktiriladi.
+- Komissiya yakunlangan buyurtmadan yoziladi, qaytarilsa qaytadi. Oylik hisob, PDF, muddat eslatmasi, do'konga alohida foiz.
+- "Moliya" bo'limi: qarzlar, hisoblar, qaytarishlar, Excel, har kuni Payme bilan solishtirish.
+- Nizolar ro'yxatida ariza necha kundan beri ochiqligi ko'rinadi.
+- Migratsiya `20261220090000_payments` faqat qo'shadi. 0.3.0 bazasida sinaldi: buyurtma joyida, yakunlangan eski buyurtma komissiyasi hisobga tushdi.
+
+Hali yo'q: Click bilan avtomatik solishtirish (rasmiy hujjat matni kerak), Uzum Bank, elektron hisob-faktura.
+
+## 0.3.0: 3-bosqich, Savdo
+
+- Savat do'konlar bo'yicha, har do'konga alohida buyurtma. Hammasi bitta do'konda arzonroq bo'lsa, shuni taklif qiladi.
+- Bir sahifada rasmiylashtirish: yetkazish usuli, manzil, joylashuv, sovg'a, yakuniy summa tasdiqlashdan oldin.
+- Yetkazish tariflari viloyat va vazn bo'yicha. Olib ketish 4 xonali kod bilan.
+- Do'kon chatda: qabul, rad (sababi bilan), jo'natish, topshirish, yozishma, PDF yorliq, fiskal chek.
+- Javobsiz buyurtma: 30 va 60 ish daqiqasida eslatma, 2 ish soatida bekor va do'kon bahosiga ta'sir.
+- Qaytarish arizasi 10 kun ichida, rasm bilan. Do'kon rad etsa yoki 2 ish kuni jim tursa, qaror superadminda.
+- Sharh faqat kitobni olgan odamdan. Matni o'zgarmaydi, do'kon bir marta javob yozadi.
+- "Topib bering", "Tez sotuv", "Do'konga savol", kam qolgan kitoblar va qoldiqni tasdiqlash xabarlari.
+- Profil: ma'lumotni yuklab olish va akkauntni o'chirish.
+- Kartada do'konlar yetkazish bilan umumiy narx bo'yicha turadi.
+- Superadmin: buyurtmalar, nizolar, tariflar, savdoni ochish. Komissiya va savdoni ochish ikki bosqichli kod so'raydi.
+- Tuzatildi: qoldiq "eskirgan" ro'yxatiga 30 emas, 14 kundan keyin tushadi va shu yerda tasdiqlanadi.
+- `BOSHLASH.cmd`: bitta bosish bilan ishga tushirish.
+- Migratsiya `20261218090000_trade` faqat qo'shadi. 0.2.0 bazasida sinaldi: qoldiq va jurnal joyida.
+
+Hali yo'q: onlayn to'lov va komissiya hisob-kitobi (4-bosqich).
+
+## 0.2.0: 2-bosqich, Katalog
+
+- Umumiy kitob bazasi: bitta kitob, bitta karta, ko'p do'kon. Bo'limlar, mualliflar, nashriyotlar.
+- Kitob qo'shishning 5 yo'li: kamera skaneri (ketma-ket), shtrix-kod rasmi yoki raqami chatda, nomidan topish, yangi karta, Excel/CSV.
+- Qidiruv: lotin va kirill bir xil, harf xatosiga chidamli, ISBN, muallif, nashriyot. Filtr, saralash, sevimlilar, do'kon sahifasi, ulashish, inline rejim.
+- Sotuvchi: narx, qoldiq, chegirma, yashirish, ommaviy amallar, qoldiqni tasdiqlash. Har qoldiq o'zgarishi `stock_movements` da.
+- Superadmin: yangi kitoblarni birdan tasdiqlash, tuzatish, dublikatlarni birlashtirish, shikoyatlar, bo'limlar, bazaga import.
+- Rasmlar WebP ga o'giriladi, diskda yoki S3 da turadi. Ishlatilmagan rasm bir haftada o'chadi.
+- Yangi sinovlar: Chrome da ilovani bosib chiqish (`npm run e2e`), 100 000 kitobda tezlik (`npm run bench`).
+- Migratsiya `20261217120000_catalog` faqat qo'shadi, eski jadvallardagi ma'lumotga tegmaydi.
+
+Hali yo'q: savat, buyurtma, do'konga savol, "Topib bering", "Tez sotuv" (3-bosqich).
+
+## 0.1.0: 1-bosqich, Poydevor
+
+- Uch til, bo'lim tanlash, oxirgi bo'limni eslab qolish, deep link: `seller`, `buyer`, `shop_ID`, `src_KOD`, `inv_TOKEN`.
+- Do'kon arizasi: 5 qadam, saqlab davom ettirish, tuzatib qayta yuborish, ofertaga rozilik versiyasi va vaqti.
+- Superadmin: arizani tasdiqlash, qaytarish, do'konni to'xtatish va ochish, jurnal. Chatda va Mini App da.
+- Mini App: xodimlar va huquqlar, ikki bosqichli kod, sozlamalar, matnlar, oferta versiyalari.
+- Xabar navbati, xizmat to'xtashini kuzatish, hujjat muddati haqida ogohlantirish, `/health`.
+
+Bu versiyada yo'q edi: kitob katalogi, qidiruv va inline rejim (0.2.0 da qo'shildi), savat va buyurtma (3-bosqich),
+shaxsiy ma'lumotni yuklab olish va akkauntni o'chirish (3-bosqich, sinovdan oldin).

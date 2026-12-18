@@ -1,0 +1,14 @@
+{
+  "name": "@kb/contracts",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./limits": "./src/limits.ts",
+    "./districts": "./src/districts.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

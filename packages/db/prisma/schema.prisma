@@ -1,0 +1,1653 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Lang {
+  uz
+  cy
+  ru
+}
+
+enum Section {
+  buyer
+  seller
+  admin
+}
+
+enum StaffRole {
+  SUPERADMIN
+  MODERATOR
+  SUPPORT
+  FINANCE
+  MARKETING
+}
+
+enum ShopStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ShopMemberRole {
+  OWNER
+  MANAGER
+  CLERK
+}
+
+enum DocumentKind {
+  CERTIFICATE
+}
+
+enum PolicyKind {
+  SELLER_OFFER
+}
+
+enum BookLang {
+  uz
+  ru
+  en
+  qr
+  other
+}
+
+enum BookScript {
+  LATIN
+  CYRILLIC
+  OTHER
+}
+
+enum BookCover {
+  HARD
+  SOFT
+}
+
+/// PENDING: moderator hali ko'rmagan. BLOCKED: barcha do'konlarda yashirilgan. MERGED: boshqa kartaga qo'shilgan.
+enum BookStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+  MERGED
+}
+
+enum OfferCondition {
+  NEW
+  USED
+}
+
+enum OfferGrade {
+  EXCELLENT
+  GOOD
+  FAIR
+}
+
+enum OfferStatus {
+  ACTIVE
+  HIDDEN
+}
+
+enum StockReason {
+  INITIAL
+  MANUAL
+  IMPORT
+  MERGE
+  ARCHIVE
+  ORDER
+  ORDER_RETURN
+  QUICK_SALE
+  /// Filiallar orasida ko'chirish: bir filialdan ayiriladi, boshqasiga qo'shiladi.
+  TRANSFER
+  /// Do'konning o'z dasturi tashqi API orqali yozgan.
+  API
+}
+
+enum ComplaintReason {
+  PIRATED
+  BANNED
+  WRONG_INFO
+  OTHER
+}
+
+enum ImportStatus {
+  DRAFT
+  QUEUED
+  RUNNING
+  DONE
+}
+
+/// ACCEPTED faqat tarixda qoladi: naqd buyurtma qabul qilinishi bilan yig'ishga o'tadi. NOT_TAKEN: jo'natma qaytib keldi.
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  AWAITING_PAYMENT
+  ASSEMBLING
+  READY
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  REJECTED
+  CANCELLED
+  NOT_TAKEN
+  DISPUTED
+  REFUNDED
+}
+
+enum PayMethod {
+  CASH
+  ONLINE
+}
+
+enum PayProvider {
+  CLICK
+  PAYME
+}
+
+enum PaymentState {
+  CREATED
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum RefundStatus {
+  REQUIRED
+  DONE
+}
+
+enum EntryKind {
+  CHARGE
+  REVERSAL
+  /// Platforma promokodi va bonusini do'konga qoplash: manfiy.
+  COMPENSATION
+  /// Pul qaytarilganda qoplash ham qaytariladi.
+  RECLAIM
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PAID
+}
+
+enum ReconcileStatus {
+  OK
+  DIFF
+  FAILED
+}
+
+enum DeliveryMethod {
+  PICKUP
+  COURIER
+  YANDEX
+  BTS
+  EMU
+  UZPOST
+}
+
+enum DisputeReason {
+  DEFECT
+  WRONG
+  MISSING
+}
+
+/// OPEN: do'kon javobi kutilmoqda. ESCALATED: superadmin hal qiladi.
+enum DisputeStatus {
+  OPEN
+  ESCALATED
+  RESOLVED
+}
+
+model User {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  telegramId    BigInt    @unique @map("telegram_id")
+  firstName     String    @map("first_name")
+  lastName      String?   @map("last_name")
+  username      String?
+  language      Lang?
+  lastSection   Section?  @map("last_section")
+  /// Chatdagi yagona menyu xabari: yangisi yuborilganda eskisi o'chiriladi.
+  menuMessageId Int?      @map("menu_message_id")
+  trafficSource String?   @map("traffic_source")
+  botBlockedAt  DateTime? @map("bot_blocked_at") @db.Timestamptz
+  /// Reklama xabarlariga ruxsat.
+  ads           Boolean   @default(true)
+  /// Sevimli kitob arzonlashsa yoki qayta sotuvga chiqsa xabar.
+  priceAlerts   Boolean   @default(true) @map("price_alerts")
+  /// Bloklangan odam botdan ham, ilovadan ham foydalana olmaydi. Muddatsiz blok uchun uzoq sana yoziladi.
+  blockedUntil  DateTime? @map("blocked_until") @db.Timestamptz
+  blockReason   String?   @map("block_reason")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  roles       UserRole[]
+  permissions StaffPermission[]
+  sessions    Session[]
+  totp        TotpSecret?
+  shop        Shop?                @relation("ShopOwner")
+  memberships ShopMember[]
+  drafts      FormDraft[]
+  files       StoredFile[]
+  consents    Consent[]
+  auditLogs   AuditLog[]
+  invitesMade StaffInvite[]        @relation("InviteCreator")
+  invitesUsed StaffInvite[]        @relation("InviteUser")
+  outbox      OutboxMessage[]
+  images      Image[]
+  favorites   Favorite[]
+  complaints  Complaint[]
+  imports     BookImport[]
+  cart        CartItem[]
+  addresses   Address[]
+  orderGroups OrderGroup[]
+  orders      Order[]
+  reviews     Review[]
+  requests    BookRequest[]
+  questions   Question[]
+  bonus       BonusEntry[]
+  invitedBy   Referral?            @relation("Invited")
+  invited     Referral[]           @relation("Inviter")
+  postVisits  PostVisit[]
+  schoolLists SchoolList[]
+  bulkQuotes  BulkQuote[]
+  broadcasts  BroadcastRecipient[]
+  shopInvitesMade ShopInvite[] @relation("ShopInviteCreator")
+  shopInvitesUsed ShopInvite[] @relation("ShopInviteUser")
+  aiUsage     AiUsage[]
+  apiTokens   ApiToken[]
+  signals     FraudSignal[]
+
+  @@map("users")
+}
+
+model UserRole {
+  userId    String    @map("user_id") @db.Uuid
+  role      StaffRole
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model StaffPermission {
+  userId     String @map("user_id") @db.Uuid
+  permission String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permission])
+  @@map("staff_permissions")
+}
+
+model StaffInvite {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  role        StaffRole
+  permissions String[]
+  createdById String    @map("created_by_id") @db.Uuid
+  usedById    String?   @map("used_by_id") @db.Uuid
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  usedAt      DateTime? @map("used_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  createdBy   User      @relation("InviteCreator", fields: [createdById], references: [id])
+  usedBy      User?     @relation("InviteUser", fields: [usedById], references: [id])
+
+  @@map("staff_invites")
+}
+
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model TotpSecret {
+  userId       String    @id @map("user_id") @db.Uuid
+  secretEnc    String    @map("secret_enc")
+  confirmedAt  DateTime? @map("confirmed_at") @db.Timestamptz
+  /// Bir kod ikkinchi marta ishlamasligi uchun oxirgi ishlatilgan vaqt oralig'i.
+  lastUsedStep BigInt    @default(0) @map("last_used_step")
+  failedCount  Int       @default(0) @map("failed_count")
+  lockedUntil  DateTime? @map("locked_until") @db.Timestamptz
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("totp_secrets")
+}
+
+model Shop {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  number        Int        @unique @default(autoincrement())
+  ownerId       String     @unique @map("owner_id") @db.Uuid
+  name          String
+  phone         String
+  region        String
+  address       String
+  latitude      Float
+  longitude     Float
+  /// Yarim tundan boshlab daqiqalarda.
+  opensAt       Int        @map("opens_at")
+  closesAt      Int        @map("closes_at")
+  /// 1 = dushanba ... 7 = yakshanba
+  workDays      Int[]      @map("work_days")
+  taxId         String     @map("tax_id")
+  status        ShopStatus @default(PENDING)
+  statusCode    String?    @map("status_code")
+  statusNote    String?    @map("status_note")
+  submittedAt   DateTime   @default(now()) @map("submitted_at") @db.Timestamptz
+  approvedAt    DateTime?  @map("approved_at") @db.Timestamptz
+  /// Shu do'kon uchun alohida komissiya. Bo'sh bo'lsa, umumiy sozlama ishlaydi.
+  commissionBps Int?       @map("commission_bps")
+  /// "Topib bering" xabarlari: all = o'z viloyati va keng tarqatilgani, region = faqat o'z viloyati, off = yuborilmaydi.
+  requestMode   String     @default("all") @map("request_mode")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner       User              @relation("ShopOwner", fields: [ownerId], references: [id])
+  members     ShopMember[]
+  branches    Branch[]
+  documents   ShopDocument[]
+  consents    Consent[]
+  offers      Offer[]
+  imports     BookImport[]
+  orders      Order[]
+  reviews     Review[]
+  answers     RequestAnswer[]
+  payAccounts PayAccount[]
+  entries     CommissionEntry[]
+  invoices    Invoice[]
+  promotions  Promotion[]
+  promoCodes  PromoCode[]
+  channel     ShopChannel?
+  bulkAnswers BulkAnswer[]
+  invites     ShopInvite[]
+  apiTokens   ApiToken[]
+  signals     FraudSignal[]
+
+  @@index([status, submittedAt])
+  @@index([taxId])
+  @@map("shops")
+}
+
+model ShopMember {
+  shopId String         @map("shop_id") @db.Uuid
+  userId String         @map("user_id") @db.Uuid
+  role   ShopMemberRole
+  shop   Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, userId])
+  @@index([userId])
+  @@map("shop_members")
+}
+
+/// Filiallar 6-bosqichda ochiladi, lekin qoldiq boshidanoq filialga bog'lanadi.
+model Branch {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  shopId    String          @map("shop_id") @db.Uuid
+  name      String
+  region    String
+  address   String
+  latitude  Float
+  longitude Float
+  isDefault Boolean         @default(false) @map("is_default")
+  /// Yopilgan filial: harakatlar tarixi uchun yozuv qoladi, ro'yxatdan chiqadi.
+  archivedAt DateTime?      @map("archived_at") @db.Timestamptz
+  shop      Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  stock     Stock[]
+  movements StockMovement[]
+
+  @@index([shopId])
+  @@map("branches")
+}
+
+model ShopDocument {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  shopId    String       @map("shop_id") @db.Uuid
+  kind      DocumentKind
+  fileId    String       @map("file_id") @db.Uuid
+  expiresOn DateTime?    @map("expires_on") @db.Date
+  warnedAt  DateTime?    @map("warned_at") @db.Timestamptz
+  isCurrent Boolean      @default(true) @map("is_current")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  shop      Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  file      StoredFile   @relation(fields: [fileId], references: [id])
+
+  @@index([shopId])
+  @@index([expiresOn])
+  @@map("shop_documents")
+}
+
+model StoredFile {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  ownerId   String         @map("owner_id") @db.Uuid
+  path      String         @unique
+  mime      String
+  size      Int
+  sha256    String
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  owner     User           @relation(fields: [ownerId], references: [id])
+  documents ShopDocument[]
+  receipts  Order[]
+
+  @@map("stored_files")
+}
+
+model FormDraft {
+  userId    String   @map("user_id") @db.Uuid
+  form      String
+  step      String
+  data      Json
+  /// Foydalanuvchi yozgan matn aynan shu formaga tegishli ekanini bildiradi.
+  active    Boolean  @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, form])
+  @@map("form_drafts")
+}
+
+model PolicyVersion {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  kind        PolicyKind
+  version     Int
+  body        Json
+  effectiveAt DateTime   @map("effective_at") @db.Timestamptz
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  consents    Consent[]
+
+  @@unique([kind, version])
+  @@map("policy_versions")
+}
+
+model Consent {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  shopId     String?       @map("shop_id") @db.Uuid
+  policyId   String        @map("policy_id") @db.Uuid
+  acceptedAt DateTime      @default(now()) @map("accepted_at") @db.Timestamptz
+  user       User          @relation(fields: [userId], references: [id])
+  shop       Shop?         @relation(fields: [shopId], references: [id])
+  policy     PolicyVersion @relation(fields: [policyId], references: [id])
+
+  @@index([userId])
+  @@map("consents")
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("settings")
+}
+
+/// Superadmin o'zgartirgan matnlar. Standart matn packages/i18n fayllarida.
+model Translation {
+  key       String
+  lang      Lang
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@id([key, lang])
+  @@map("translations")
+}
+
+/// O'zgartirish va o'chirish migratsiyadagi trigger bilan taqiqlangan.
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  before    Json?
+  after     Json?
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model OutboxMessage {
+  id            BigInt    @id @default(autoincrement())
+  userId        String    @map("user_id") @db.Uuid
+  payload       Json
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz
+  failedAt      DateTime? @map("failed_at") @db.Timestamptz
+  lastError     String?   @map("last_error")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, failedAt, nextAttemptAt])
+  @@map("outbox")
+}
+
+/// Telegram bir yangilanishni qayta yuborsa, ikkinchi marta bajarilmaydi.
+model ProcessedUpdate {
+  updateId  BigInt   @id @map("update_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("processed_updates")
+}
+
+model Heartbeat {
+  name      String    @id
+  at        DateTime  @db.Timestamptz
+  alertedAt DateTime? @map("alerted_at") @db.Timestamptz
+
+  @@map("heartbeats")
+}
+
+/// Ochiq rasmlar (muqova va nusxa rasmlari). Har biri uch o'lchamda WebP bo'lib turadi: ID/s.webp, m, l.
+model Image {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  ownerId        String       @map("owner_id") @db.Uuid
+  /// Bir marta yuborilgan rasm keyingi safar Telegram serveridan olinadi.
+  telegramFileId String?      @map("telegram_file_id")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  owner          User         @relation(fields: [ownerId], references: [id])
+  books          Book[]
+  offers         OfferImage[]
+  banners        Banner[]
+  broadcasts     Broadcast[]
+
+  @@index([createdAt])
+  @@map("images")
+}
+
+model Category {
+  id      String  @id
+  name    Json
+  sort    Int
+  enabled Boolean @default(true)
+  books   Book[]
+
+  @@map("categories")
+}
+
+model Author {
+  id    String       @id @default(uuid(7)) @db.Uuid
+  name  String
+  key   String       @unique
+  books BookAuthor[]
+
+  @@map("authors")
+}
+
+model Publisher {
+  id    String @id @default(uuid(7)) @db.Uuid
+  name  String
+  key   String @unique
+  books Book[]
+
+  @@map("publishers")
+}
+
+/// Umumiy kitob kartasi: barcha do'konlar uchun bitta.
+model Book {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  /// EAN-13. 978/979 bilan boshlansa, ISBN.
+  barcode       String?    @unique
+  title         String
+  titleKey      String     @map("title_key")
+  /// Nom, boshqa nomlar, muallif, nashriyot va shtrix-kod bitta me'yorlangan qatorda. Qidiruv shunda ishlaydi.
+  searchText    String     @map("search_text")
+  lang          BookLang
+  script        BookScript
+  categoryId    String     @map("category_id")
+  publisherId   String?    @map("publisher_id") @db.Uuid
+  year          Int?
+  pages         Int?
+  cover         BookCover?
+  description   String?
+  coverImageId  String?    @map("cover_image_id") @db.Uuid
+  status        BookStatus @default(PENDING)
+  statusCode    String?    @map("status_code")
+  statusNote    String?    @map("status_note")
+  mergedIntoId  String?    @map("merged_into_id") @db.Uuid
+  createdByShop String?    @map("created_by_shop") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  category    Category         @relation(fields: [categoryId], references: [id])
+  publisher   Publisher?       @relation(fields: [publisherId], references: [id])
+  coverImage  Image?           @relation(fields: [coverImageId], references: [id])
+  mergedInto  Book?            @relation("Merged", fields: [mergedIntoId], references: [id])
+  mergedFrom  Book[]           @relation("Merged")
+  aliases     BookAlias[]
+  authors     BookAuthor[]
+  offers      Offer[]
+  favorites   Favorite[]
+  complaints  Complaint[]
+  orderItems  OrderItem[]
+  reviews     Review[]
+  collections CollectionBook[]
+  stats       BookStat[]
+
+  @@index([status, createdAt])
+  @@index([categoryId])
+  @@index([titleKey])
+  @@index([publisherId])
+  @@map("books")
+}
+
+model BookAlias {
+  bookId String @map("book_id") @db.Uuid
+  key    String
+  name   String
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, key])
+  @@map("book_aliases")
+}
+
+model BookAuthor {
+  bookId   String @map("book_id") @db.Uuid
+  authorId String @map("author_id") @db.Uuid
+  position Int
+  book     Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  author   Author @relation(fields: [authorId], references: [id])
+
+  @@id([bookId, authorId])
+  @@index([authorId])
+  @@map("book_authors")
+}
+
+/// Do'kon taklifi. Summalar tiyinda.
+model Offer {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  shopId      String          @map("shop_id") @db.Uuid
+  bookId      String          @map("book_id") @db.Uuid
+  condition   OfferCondition
+  grade       OfferGrade?
+  price       BigInt
+  salePrice   BigInt?         @map("sale_price")
+  note        String?
+  status      OfferStatus     @default(ACTIVE)
+  /// Barcha filiallardagi jami son. Faqat stock_movements trigger'i o'zgartiradi.
+  quantity    Int             @default(0)
+  /// Do'kon tortib tasdiqlagan og'irlik, gramm. Bo'sh bo'lsa, sahifa soni va muqovadan taxmin qilinadi.
+  weightGrams Int?            @map("weight_grams")
+  confirmedAt DateTime        @default(now()) @map("confirmed_at") @db.Timestamptz
+  archivedAt  DateTime?       @map("archived_at") @db.Timestamptz
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  shop        Shop            @relation(fields: [shopId], references: [id])
+  book        Book            @relation(fields: [bookId], references: [id])
+  images      OfferImage[]
+  stock       Stock[]
+  movements   StockMovement[]
+  cart        CartItem[]
+  orderItems  OrderItem[]
+  answers     RequestAnswer[]
+  questions   Question[]
+  posts       ChannelPost[]
+
+  @@index([bookId])
+  @@index([shopId, createdAt])
+  @@map("offers")
+}
+
+model OfferImage {
+  offerId  String @map("offer_id") @db.Uuid
+  imageId  String @map("image_id") @db.Uuid
+  position Int
+  offer    Offer  @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  image    Image  @relation(fields: [imageId], references: [id])
+
+  @@id([offerId, imageId])
+  @@index([imageId])
+  @@map("offer_images")
+}
+
+model Stock {
+  offerId  String @map("offer_id") @db.Uuid
+  branchId String @map("branch_id") @db.Uuid
+  quantity Int    @default(0)
+  offer    Offer  @relation(fields: [offerId], references: [id])
+  branch   Branch @relation(fields: [branchId], references: [id])
+
+  @@id([offerId, branchId])
+  @@map("stock")
+}
+
+/// Qoldiq faqat shu yerga qator qo'shish bilan o'zgaradi. Qatorni o'zgartirib ham, o'chirib ham bo'lmaydi.
+model StockMovement {
+  id        BigInt      @id @default(autoincrement())
+  offerId   String      @map("offer_id") @db.Uuid
+  branchId  String      @map("branch_id") @db.Uuid
+  delta     Int
+  reason    StockReason
+  actorId   String?     @map("actor_id") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  offer     Offer       @relation(fields: [offerId], references: [id])
+  branch    Branch      @relation(fields: [branchId], references: [id])
+
+  @@index([offerId])
+  @@map("stock_movements")
+}
+
+model Favorite {
+  userId     String    @map("user_id") @db.Uuid
+  bookId     String    @map("book_id") @db.Uuid
+  /// Oxirgi ko'rilgan eng arzon narx. Bo'sh bo'lsa, sotuvda yo'q edi.
+  lastPrice  BigInt?   @map("last_price")
+  /// Narx birinchi marta yozib olingan vaqt. Usiz xabar yuborilmaydi.
+  seenAt     DateTime? @map("seen_at") @db.Timestamptz
+  notifiedAt DateTime? @map("notified_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bookId])
+  @@index([bookId])
+  @@map("favorites")
+}
+
+model Complaint {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  bookId    String          @map("book_id") @db.Uuid
+  reason    ComplaintReason
+  note      String?
+  closedAt  DateTime?       @map("closed_at") @db.Timestamptz
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([closedAt, createdAt])
+  @@index([bookId])
+  @@map("complaints")
+}
+
+/// shopId bo'sh bo'lsa, superadminning umumiy bazaga importi.
+model BookImport {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  shopId    String?      @map("shop_id") @db.Uuid
+  status    ImportStatus @default(DRAFT)
+  rows      Json
+  errors    Json
+  total     Int
+  processed Int          @default(0)
+  added     Int          @default(0)
+  updated   Int          @default(0)
+  lockedAt  DateTime?    @map("locked_at") @db.Timestamptz
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shop      Shop?        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("book_imports")
+}
+
+/// Topilmagan qidiruvlar hisoboti uchun. Kim qidirgani yozilmaydi.
+model SearchLog {
+  id        BigInt   @id @default(autoincrement())
+  query     String
+  key       String
+  found     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("search_logs")
+}
+
+model CartItem {
+  userId    String    @map("user_id") @db.Uuid
+  offerId   String    @map("offer_id") @db.Uuid
+  quantity  Int
+  /// Do'kon ulgurji so'rovga bergan narx: shu sondan kam bo'lmasa va muddati o'tmasa ishlaydi.
+  bulkPrice BigInt?   @map("bulk_price")
+  bulkMin   Int?      @map("bulk_min")
+  bulkUntil DateTime? @map("bulk_until") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer     Offer     @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, offerId])
+  @@map("cart_items")
+}
+
+/// Oxirgi ishlatilgan manzil keyingi xaridda tayyor turadi.
+model Address {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  phone     String
+  region    String
+  district  String
+  line      String
+  latitude  Float?
+  longitude Float?
+  usedAt    DateTime @default(now()) @map("used_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@map("addresses")
+}
+
+/// Narx superadmin kiritgan jadvaldan olinadi. Qatori yo'q usul xaridorga ko'rinmaydi.
+model DeliveryTariff {
+  method    DeliveryMethod
+  region    String
+  /// Birinchi kilogramm, tiyin.
+  basePrice BigInt         @map("base_price")
+  /// Har keyingi boshlangan kilogramm, tiyin.
+  perKg     BigInt         @map("per_kg")
+  daysMin   Int            @map("days_min")
+  daysMax   Int            @map("days_max")
+  enabled   Boolean        @default(true)
+
+  @@id([method, region])
+  @@map("delivery_tariffs")
+}
+
+/// Bitta rasmiylashtirish: har do'konga alohida buyurtma, umumiy raqam bitta.
+model OrderGroup {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  number    Int       @unique @default(autoincrement())
+  userId    String    @map("user_id") @db.Uuid
+  /// Ikki marta bosilgan tugma ikkinchi buyurtma ochmaydi.
+  requestId String    @unique @map("request_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id])
+  orders    Order[]
+  promoUse  PromoUse?
+
+  @@index([userId])
+  @@map("order_groups")
+}
+
+/// Narx, yetkazish haqi va komissiya foizi buyurtma paytidagi qiymatda qotiriladi.
+model Order {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  code           String         @unique
+  groupId        String         @map("group_id") @db.Uuid
+  shopId         String         @map("shop_id") @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  status         OrderStatus    @default(NEW)
+  method         DeliveryMethod
+  itemsTotal     BigInt         @map("items_total")
+  deliveryFee    BigInt         @map("delivery_fee")
+  /// To'plam va do'kon promokodi. Komissiya bundan olinmaydi.
+  shopDiscount   BigInt         @default(0) @map("shop_discount")
+  /// Platforma promokodi: yakunlanganda do'konga qoplanadi.
+  promoDiscount  BigInt         @default(0) @map("promo_discount")
+  bonusUsed      BigInt         @default(0) @map("bonus_used")
+  total          BigInt
+  commissionBps  Int            @map("commission_bps")
+  daysMin        Int            @map("days_min")
+  daysMax        Int            @map("days_max")
+  name           String
+  phone          String
+  region         String?
+  district       String?
+  address        String?
+  latitude       Float?
+  longitude      Float?
+  note           String?
+  gift           Boolean        @default(false)
+  giftText       String?        @map("gift_text")
+  pickupCode     String         @map("pickup_code")
+  payment        PayMethod      @default(CASH)
+  paidAt         DateTime?      @map("paid_at") @db.Timestamptz
+  /// Onlayn to'lov shu vaqtgacha kelmasa, buyurtma bekor bo'ladi.
+  payBy          DateTime?      @map("pay_by") @db.Timestamptz
+  trackNumber    String?        @map("track_number")
+  receiptUrl     String?        @map("receipt_url")
+  receiptFileId  String?        @map("receipt_file_id") @db.Uuid
+  /// Do'konga yuborilgan oxirgi eslatma, ish daqiqalarida.
+  reminded       Int            @default(0)
+  receiptAskedAt DateTime?      @map("receipt_asked_at") @db.Timestamptz
+  /// Do'kon vaqtida javob bermagani uchun bekor bo'lgan.
+  late           Boolean        @default(false)
+  deliveredAt    DateTime?      @map("delivered_at") @db.Timestamptz
+  completedAt    DateTime?      @map("completed_at") @db.Timestamptz
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  group    OrderGroup        @relation(fields: [groupId], references: [id])
+  shop     Shop              @relation(fields: [shopId], references: [id])
+  user     User              @relation(fields: [userId], references: [id])
+  receipt  StoredFile?       @relation(fields: [receiptFileId], references: [id])
+  items    OrderItem[]
+  history  OrderHistory[]
+  messages OrderMessage[]
+  dispute  Dispute?
+  reviews  Review[]
+  payments Payment[]
+  refunds  Refund[]
+  entries  CommissionEntry[]
+  bonus    BonusEntry[]
+  visits   PostVisit[]
+
+  @@index([shopId, status, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String @id @default(uuid(7)) @db.Uuid
+  orderId  String @map("order_id") @db.Uuid
+  offerId  String @map("offer_id") @db.Uuid
+  bookId   String @map("book_id") @db.Uuid
+  title    String
+  price    BigInt
+  quantity Int
+  order    Order  @relation(fields: [orderId], references: [id])
+  offer    Offer  @relation(fields: [offerId], references: [id])
+  book     Book   @relation(fields: [bookId], references: [id])
+
+  @@index([orderId])
+  @@index([bookId])
+  @@map("order_items")
+}
+
+/// O'zgartirish va o'chirish trigger bilan taqiqlangan.
+model OrderHistory {
+  id        BigInt      @id @default(autoincrement())
+  orderId   String      @map("order_id") @db.Uuid
+  status    OrderStatus
+  /// buyer, shop, staff yoki system
+  side      String
+  actorId   String?     @map("actor_id") @db.Uuid
+  reason    String?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  order     Order       @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model OrderMessage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  orderId   String   @map("order_id") @db.Uuid
+  side      String
+  senderId  String?  @map("sender_id") @db.Uuid
+  text      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("order_messages")
+}
+
+model Dispute {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  orderId    String        @unique @map("order_id") @db.Uuid
+  reason     DisputeReason
+  note       String
+  imageIds   String[]      @map("image_ids") @db.Uuid
+  status     DisputeStatus @default(OPEN)
+  shopReply  String?       @map("shop_reply")
+  refund     Boolean?
+  decision   String?
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt DateTime?     @map("resolved_at") @db.Timestamptz
+  order      Order         @relation(fields: [orderId], references: [id])
+
+  @@index([status, createdAt])
+  @@map("disputes")
+}
+
+/// Matnni hech kim o'zgartira olmaydi (trigger), faqat sababi bilan yashiriladi.
+model Review {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  orderId   String    @map("order_id") @db.Uuid
+  bookId    String    @map("book_id") @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  rating    Int
+  text      String?
+  reply     String?
+  repliedAt DateTime? @map("replied_at") @db.Timestamptz
+  hidden    String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  order     Order     @relation(fields: [orderId], references: [id])
+  book      Book      @relation(fields: [bookId], references: [id])
+  shop      Shop      @relation(fields: [shopId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([orderId, bookId])
+  @@index([bookId])
+  @@index([shopId])
+  @@map("reviews")
+}
+
+/// "Topib bering": avval xaridor viloyatidagi, 2 soatdan keyin barcha do'konlarga boradi.
+model BookRequest {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  title     String
+  condition OfferCondition?
+  maxPrice  BigInt?         @map("max_price")
+  region    String
+  wideAt    DateTime?       @map("wide_at") @db.Timestamptz
+  closedAt  DateTime?       @map("closed_at") @db.Timestamptz
+  expiresAt DateTime        @map("expires_at") @db.Timestamptz
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers   RequestAnswer[]
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("book_requests")
+}
+
+/// Buyurtmadan oldin do'konga berilgan savol.
+model Question {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  offerId    String    @map("offer_id") @db.Uuid
+  text       String
+  answer     String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer      Offer     @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([offerId])
+  @@map("questions")
+}
+
+model RequestAnswer {
+  requestId String      @map("request_id") @db.Uuid
+  shopId    String      @map("shop_id") @db.Uuid
+  offerId   String      @map("offer_id") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  request   BookRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  shop      Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  offer     Offer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, shopId])
+  @@map("request_offers")
+}
+
+/// Do'konning o'z Click yoki Payme kassasi. Kalitlar shifrlangan, hech qayerda qaytarilmaydi.
+model PayAccount {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  number     Int         @unique @default(autoincrement())
+  shopId     String      @map("shop_id") @db.Uuid
+  provider   PayProvider
+  merchantId String      @map("merchant_id")
+  /// Faqat Click.
+  serviceId  String?     @map("service_id")
+  secretEnc  String      @map("secret_enc")
+  /// Payme sinov muhitining kaliti: u bilan faqat sinov buyurtmasi ochiladi.
+  testEnc    String?     @map("test_enc")
+  enabled    Boolean     @default(false)
+  /// Imzosi to'g'ri birinchi so'rov kelgan vaqt. Shunday so'rovsiz xaridorga ochilmaydi.
+  checkedAt  DateTime?   @map("checked_at") @db.Timestamptz
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  shop            Shop             @relation(fields: [shopId], references: [id])
+  payments        Payment[]
+  reconciliations Reconciliation[]
+
+  @@unique([shopId, provider])
+  @@map("shop_payment_accounts")
+}
+
+model Payment {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  /// Click merchant_prepare_id va Payme transaction.
+  number       Int          @unique @default(autoincrement())
+  accountId    String       @map("account_id") @db.Uuid
+  /// Bo'sh bo'lsa, sinov to'lovi.
+  orderId      String?      @map("order_id") @db.Uuid
+  provider     PayProvider
+  externalId   String       @map("external_id")
+  /// To'lov tizimidagi yaratilgan vaqt.
+  externalTime DateTime     @map("external_time") @db.Timestamptz(3)
+  /// Click chekidagi raqam.
+  docId        String?      @map("doc_id")
+  amount       BigInt
+  state        PaymentState @default(CREATED)
+  /// Payme sababi yoki Click xato kodi.
+  reason       Int?
+  sandbox      Boolean      @default(false)
+  fiscal       Json?
+  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
+  paidAt       DateTime?    @map("paid_at") @db.Timestamptz(3)
+  cancelledAt  DateTime?    @map("cancelled_at") @db.Timestamptz(3)
+
+  account PayAccount @relation(fields: [accountId], references: [id])
+  order   Order?     @relation(fields: [orderId], references: [id])
+  refund  Refund?
+
+  @@unique([accountId, externalId])
+  @@index([orderId, state])
+  @@index([accountId, externalTime])
+  @@index([state, createdAt])
+  @@map("payments")
+}
+
+/// To'lov tizimidan kelgan har bir imzolangan so'rov. O'zgarmaydi.
+model PaymentEvent {
+  id         BigInt   @id @default(autoincrement())
+  accountId  String   @map("account_id") @db.Uuid
+  method     String
+  externalId String?  @map("external_id")
+  /// 0 yoki bizning javobimizdagi xato kodi.
+  result     Int
+  payload    Json
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([accountId, createdAt])
+  @@index([externalId])
+  @@map("payment_events")
+}
+
+model Refund {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  paymentId  String       @unique @map("payment_id") @db.Uuid
+  orderId    String       @map("order_id") @db.Uuid
+  amount     BigInt
+  status     RefundStatus @default(REQUIRED)
+  remindedAt DateTime?    @map("reminded_at") @db.Timestamptz
+  doneAt     DateTime?    @map("done_at") @db.Timestamptz
+  /// Do'kon belgilagan bo'lsa, kim. To'lov tizimi xabar qilgan bo'lsa, bo'sh.
+  doneById   String?      @map("done_by_id") @db.Uuid
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("refunds")
+}
+
+model CommissionEntry {
+  id        BigInt    @id @default(autoincrement())
+  orderId   String    @map("order_id") @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  kind      EntryKind
+  /// Qaytarishda manfiy.
+  amount    BigInt
+  bps       Int
+  invoiceId String?   @map("invoice_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  order   Order    @relation(fields: [orderId], references: [id])
+  shop    Shop     @relation(fields: [shopId], references: [id])
+  invoice Invoice? @relation(fields: [invoiceId], references: [id])
+
+  @@unique([orderId, kind])
+  @@index([shopId, invoiceId, createdAt])
+  @@map("commission_entries")
+}
+
+model Invoice {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  number     Int           @unique @default(autoincrement())
+  shopId     String        @map("shop_id") @db.Uuid
+  /// Hisob oyining birinchi kuni.
+  month      DateTime      @db.Date
+  amount     BigInt
+  status     InvoiceStatus @default(ISSUED)
+  dueAt      DateTime      @map("due_at") @db.Timestamptz
+  remindedAt DateTime?     @map("reminded_at") @db.Timestamptz
+  paidAt     DateTime?     @map("paid_at") @db.Timestamptz
+  paidById   String?       @map("paid_by_id") @db.Uuid
+  payNote    String?       @map("pay_note")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  shop    Shop              @relation(fields: [shopId], references: [id])
+  entries CommissionEntry[]
+
+  @@unique([shopId, month])
+  @@index([status, dueAt])
+  @@map("invoices")
+}
+
+model Reconciliation {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  accountId String          @map("account_id") @db.Uuid
+  day       DateTime        @db.Date
+  status    ReconcileStatus
+  ours      BigInt
+  theirs    BigInt?
+  details   Json
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  account PayAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([accountId, day])
+  @@index([status, day])
+  @@map("reconciliations")
+}
+
+// ---------- 5-bosqich: o'sish ----------
+
+enum PromoKind {
+  BUNDLE
+  FREE_DELIVERY
+}
+
+enum BonusKind {
+  EARN
+  SPEND
+  RETURN
+  REVOKE
+  REFERRAL
+  REFERRAL_REVOKE
+}
+
+enum PostKind {
+  NEW
+  SALE
+}
+
+enum PostStatus {
+  QUEUED
+  SENDING
+  SENT
+  SKIPPED
+  FAILED
+}
+
+enum BroadcastStatus {
+  DRAFT
+  RUNNING
+  STOPPED
+  DONE
+}
+
+enum RecipientStatus {
+  PENDING
+  SENDING
+  SENT
+  SKIPPED
+  FAILED
+}
+
+/// Do'kon aksiyasi: "3 ta kitob 100 000 so'm" yoki falon summadan bepul yetkazish. Xarajat do'kon zimmasida.
+model Promotion {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  kind      PromoKind
+  /// BUNDLE: nechta kitob va ularning umumiy narxi.
+  count     Int?
+  price     BigInt?
+  offerIds  String[]  @map("offer_ids") @db.Uuid
+  /// FREE_DELIVERY: kitoblar shu summadan oshsa.
+  minTotal  BigInt?   @map("min_total")
+  enabled   Boolean   @default(true)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, enabled])
+  @@map("promotions")
+}
+
+/// shopId bo'sh bo'lsa, platforma promokodi: chegirmani platforma do'konga komissiya hisobidan qoplaydi.
+model PromoCode {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  code        String     @unique
+  shopId      String?    @map("shop_id") @db.Uuid
+  percent     Int?
+  amount      BigInt?
+  maxDiscount BigInt?    @map("max_discount")
+  minTotal    BigInt     @default(0) @map("min_total")
+  usageLimit  Int?       @map("usage_limit")
+  perUser     Int        @default(1) @map("per_user")
+  endsAt      DateTime?  @map("ends_at") @db.Timestamptz
+  enabled     Boolean    @default(true)
+  createdById String     @map("created_by_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  shop        Shop?      @relation(fields: [shopId], references: [id])
+  uses        PromoUse[]
+
+  @@index([shopId, createdAt])
+  @@map("promo_codes")
+}
+
+/// Hamma buyurtmasi bekor bo'lgan xaridda kod qaytib ochiladi (releasedAt).
+model PromoUse {
+  promoId    String     @map("promo_id") @db.Uuid
+  groupId    String     @unique @map("group_id") @db.Uuid
+  userId     String     @map("user_id") @db.Uuid
+  amount     BigInt
+  releasedAt DateTime?  @map("released_at") @db.Timestamptz
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  promo      PromoCode  @relation(fields: [promoId], references: [id])
+  group      OrderGroup @relation(fields: [groupId], references: [id])
+
+  @@id([promoId, groupId])
+  @@index([userId])
+  @@map("promo_uses")
+}
+
+/// Bonus qoldig'i shu yozuvlar yig'indisi. O'zgartirish va o'chirish trigger bilan taqiqlangan.
+model BonusEntry {
+  id        BigInt    @id @default(autoincrement())
+  userId    String    @map("user_id") @db.Uuid
+  orderId   String    @map("order_id") @db.Uuid
+  kind      BonusKind
+  amount    BigInt
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id])
+  order     Order     @relation(fields: [orderId], references: [id])
+
+  @@unique([userId, orderId, kind])
+  @@map("bonus_entries")
+}
+
+model Referral {
+  userId     String    @id @map("user_id") @db.Uuid
+  inviterId  String    @map("inviter_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  rewardedAt DateTime? @map("rewarded_at") @db.Timestamptz
+  user       User      @relation("Invited", fields: [userId], references: [id], onDelete: Cascade)
+  inviter    User      @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+
+  @@index([inviterId, rewardedAt])
+  @@map("referrals")
+}
+
+/// Do'konning Telegram kanali. Botni admin qilgan odam do'kon egasi yoki menejeri bo'lsa ulanadi.
+model ShopChannel {
+  shopId   String        @id @map("shop_id") @db.Uuid
+  chatId   BigInt        @unique @map("chat_id")
+  title    String
+  username String?
+  lang     Lang          @default(uz)
+  enabled  Boolean       @default(true)
+  autoNew  Boolean       @default(true) @map("auto_new")
+  autoSale Boolean       @default(true) @map("auto_sale")
+  perDay   Int           @default(3) @map("per_day")
+  fromHour Int           @default(10) @map("from_hour")
+  toHour   Int           @default(20) @map("to_hour")
+  /// Shu vaqtdan keyingi kitob va chegirmalar o'zi chiqadi, eski kitoblar kanalga to'kilmaydi.
+  since    DateTime      @default(now()) @db.Timestamptz
+  lostAt   DateTime?     @map("lost_at") @db.Timestamptz
+  shop     Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  posts    ChannelPost[]
+
+  @@map("shop_channels")
+}
+
+model ChannelPost {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  shopId    String      @map("shop_id") @db.Uuid
+  offerId   String      @map("offer_id") @db.Uuid
+  kind      PostKind
+  status    PostStatus  @default(QUEUED)
+  /// Do'kon o'zi yozgan matn. Bo'sh bo'lsa, matn kitob ma'lumotidan yig'iladi.
+  text      String?
+  /// Chegirma posti qaysi narx uchun chiqqan.
+  price     BigInt
+  dueAt     DateTime    @map("due_at") @db.Timestamptz
+  sentAt    DateTime?   @map("sent_at") @db.Timestamptz
+  chatId    BigInt?     @map("chat_id")
+  messageId Int?        @map("message_id")
+  /// Tugma "Tugadi" holatida.
+  soldOut   Boolean     @default(false) @map("sold_out")
+  error     String?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  channel   ShopChannel @relation(fields: [shopId], references: [shopId], onDelete: Cascade)
+  offer     Offer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  visits    PostVisit[]
+
+  @@index([shopId, status, dueAt])
+  @@index([status, dueAt])
+  @@index([offerId])
+  @@map("channel_posts")
+}
+
+/// Postdagi tugmadan kelgan odam: ochdi, savatga qo'ydi, buyurtma berdi.
+model PostVisit {
+  postId    String      @map("post_id") @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  cartAt    DateTime?   @map("cart_at") @db.Timestamptz
+  orderId   String?     @map("order_id") @db.Uuid
+  post      ChannelPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     Order?      @relation(fields: [orderId], references: [id])
+
+  @@id([postId, userId])
+  @@index([userId])
+  @@map("post_visits")
+}
+
+/// Maktab ro'yxati: har qatorda yozilgan matn, soni va topilgan kitob.
+model SchoolList {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  items     Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("school_lists")
+}
+
+model BulkQuote {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  region    String
+  items     Json
+  expiresAt DateTime     @map("expires_at") @db.Timestamptz
+  closedAt  DateTime?    @map("closed_at") @db.Timestamptz
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers   BulkAnswer[]
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("bulk_quotes")
+}
+
+model BulkAnswer {
+  quoteId   String    @map("quote_id") @db.Uuid
+  shopId    String    @map("shop_id") @db.Uuid
+  /// [{offerId, title, quantity, price}], narx bir dona uchun, tiyin.
+  lines     Json
+  note      String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  quote     BulkQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([quoteId, shopId])
+  @@map("bulk_answers")
+}
+
+model Broadcast {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  /// {uz, cy, ru}
+  text        Json
+  imageId     String?              @map("image_id") @db.Uuid
+  /// book:ID, shop:ID, collection:ID yoki bo'sh.
+  target      String               @default("")
+  segment     Json
+  status      BroadcastStatus      @default(DRAFT)
+  /// Oxirgi tahrirdan keyin o'ziga sinov yuborilgan vaqt. Usiz boshlab bo'lmaydi.
+  testedAt    DateTime?            @map("tested_at") @db.Timestamptz
+  total       Int                  @default(0)
+  startedAt   DateTime?            @map("started_at") @db.Timestamptz
+  finishedAt  DateTime?            @map("finished_at") @db.Timestamptz
+  createdById String               @map("created_by_id") @db.Uuid
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  image       Image?               @relation(fields: [imageId], references: [id])
+  recipients  BroadcastRecipient[]
+
+  @@index([status])
+  @@map("broadcasts")
+}
+
+model BroadcastRecipient {
+  broadcastId String          @map("broadcast_id") @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  status      RecipientStatus @default(PENDING)
+  at          DateTime?       @db.Timestamptz
+  broadcast   Broadcast       @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([broadcastId, userId])
+  @@index([broadcastId, status])
+  @@index([userId, at])
+  @@map("broadcast_recipients")
+}
+
+model Banner {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  title     Json
+  imageId   String    @map("image_id") @db.Uuid
+  target    String    @default("")
+  /// Pullik joy: "Reklama" deb belgilanadi.
+  ad        Boolean   @default(false)
+  enabled   Boolean   @default(true)
+  sort      Int       @default(0)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  image     Image     @relation(fields: [imageId], references: [id])
+
+  @@map("banners")
+}
+
+/// Superadmin tuzgan kitoblar to'plami, masalan "Maktabga tayyorgarlik".
+model Collection {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  title     Json
+  enabled   Boolean          @default(true)
+  sort      Int              @default(0)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  books     CollectionBook[]
+
+  @@map("collections")
+}
+
+model CollectionBook {
+  collectionId String     @map("collection_id") @db.Uuid
+  bookId       String     @map("book_id") @db.Uuid
+  position     Int
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  book         Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, bookId])
+  @@index([bookId])
+  @@map("collection_books")
+}
+
+/// Reklama havolasi: t.me/bot?start=src_KOD
+model TrafficSource {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  code      String   @unique
+  name      String
+  target    String   @default("")
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("traffic_sources")
+}
+
+/// Kitob kartasi necha marta ochilgan va savatga qo'yilgan, kunlar bo'yicha. Kim ochgani yozilmaydi.
+model BookStat {
+  bookId String   @map("book_id") @db.Uuid
+  day    DateTime @db.Date
+  views  Int      @default(0)
+  carts  Int      @default(0)
+  book   Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, day])
+  @@index([day])
+  @@map("book_stats")
+}
+
+/// Do'kon egasi menejer yoki sotuvchini havola orqali taklif qiladi. Havola bir marta ishlaydi.
+model ShopInvite {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  shopId      String         @map("shop_id") @db.Uuid
+  tokenHash   String         @unique @map("token_hash")
+  role        ShopMemberRole
+  createdById String         @map("created_by_id") @db.Uuid
+  usedById    String?        @map("used_by_id") @db.Uuid
+  expiresAt   DateTime       @map("expires_at") @db.Timestamptz
+  usedAt      DateTime?      @map("used_at") @db.Timestamptz
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  shop        Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdBy   User           @relation("ShopInviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  usedBy      User?          @relation("ShopInviteUser", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@index([shopId])
+  @@map("shop_invites")
+}
+
+/// AI so'rovlari: kunlik limit va oylik xarajat chegarasi shundan hisoblanadi.
+model AiUsage {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  kind         String
+  inputTokens  Int      @map("input_tokens")
+  outputTokens Int      @map("output_tokens")
+  /// Dollarning milliondan biri.
+  costMicros   BigInt   @map("cost_micros")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("ai_usage")
+}
+
+/// Do'konning o'z dasturi (1C, kassa, sayt) uchun kalit. Bazada faqat xeshi turadi.
+model ApiToken {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  shopId      String    @map("shop_id") @db.Uuid
+  name        String
+  tokenHash   String    @unique @map("token_hash")
+  /// Ro'yxatda ko'rsatish uchun boshi: kb_ab12…
+  prefix      String
+  createdById String    @map("created_by_id") @db.Uuid
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  shop        Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+  @@map("api_tokens")
+}
+
+/// Shubhali holat haqida signal. Tizim o'zi hech kimni bloklamaydi: qarorni odam qiladi.
+model FraudSignal {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// Bir holat ikki marta yozilmasligi uchun.
+  key       String    @unique
+  kind      String
+  userId    String?   @map("user_id") @db.Uuid
+  shopId    String?   @map("shop_id") @db.Uuid
+  details   Json
+  seenAt    DateTime? @map("seen_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  shop      Shop?     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([seenAt, createdAt])
+  @@map("fraud_signals")
+}
