@@ -11,6 +11,7 @@ import { receive } from './files.ts';
 import { shopGrowthCallback } from './growth.ts';
 import { publicShopText } from './menus.ts';
 import { appButton, btn, dropMenu, remember, removeReplyKeyboard, render, type Row } from './ui.ts';
+import { acceptShopKey, askShopKey } from './shop-key.ts';
 
 /** Bosh ekran oxiri: xaridorga to'g'ridan-to'g'ri o'tish va Menyu (unda til va Superadmin). */
 const switchRow = (ctx: Ctx): Row => [btn(t(ctx, 'switch.toBuyer'), 'sec:buyer'), btn(t(ctx, 'btn.switch'), 'sw')];
@@ -24,7 +25,8 @@ export async function sellerHome(ctx: Ctx) {
   if (mine && mine.role !== 'OWNER') return teamHome(ctx, mine.shop, mine.role);
   if (!shop || (shop.status === 'REJECTED' && draft)) {
     const text = draft ? html(ctx, 'seller.homeDraft', { step: stepNumber(draft.step) }) : html(ctx, 'seller.homeNew');
-    await render(ctx, text, [[btn(t(ctx, draft ? 'seller.continue' : 'seller.apply'), 's:apply')], switchRow(ctx)]);
+    // Administrator do'konni tayyorlab parol bergan bo'lsa, ariza to'ldirish shart emas.
+    await render(ctx, text, [[btn(t(ctx, draft ? 'seller.continue' : 'seller.apply'), 's:apply')], ...(shop ? [] : [[btn(t(ctx, 'key.enter'), 's:key')]]), switchRow(ctx)]);
     return;
   }
   const reason = reasonOf(shop);
@@ -113,6 +115,10 @@ export async function sellerCallback(ctx: Ctx, action: string, arg: string) {
   const { db } = ctx.deps;
   const { id } = ctx.access.user;
   switch (action) {
+    case 'key':
+      return askShopKey(ctx);
+    case 'keyok':
+      return acceptShopKey(ctx, Number(arg));
     case 'apply':
       return prompt(ctx, await startApplication(db, id));
     case 'edit':

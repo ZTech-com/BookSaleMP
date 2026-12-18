@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as c from '@kb/contracts';
 import {
-  type Access, adminLogin, adminLogout, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
+  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
   listOffers, listPublicShops, listShops, listStaff, loadAccess, myShop, notFound, publicShop, publishOffer, readStored, rejectShop,
   requirePermission, resumeShop, saveText, searchTexts, sessionUser, setLanguage, shopCertificate, shopDetails,
   suspendShop, tradeIsOpen, upsertUser, verifyInitData, AppError,
@@ -84,6 +84,23 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
       const outcome = await adminLogin(db, access.user.id, body.login, config.ADMIN_LOGIN_HASH);
       if (outcome.result === 'wrong') throw new AppError('err.loginWrong', { left: outcome.left }, 400);
       if (outcome.result === 'locked') throw new AppError('err.loginLocked', { minutes: outcome.minutes }, 429);
+      return done;
+    });
+    // Amaldagi oferta: do'kon ochishdan oldin sotuvchi o'qiydi va rozilik bildiradi.
+    app.get('/api/offer', { schema: { response: { 200: c.offer } } }, async () => {
+      const offer = await currentOffer(db);
+      if (!offer) throw notFound();
+      return { version: offer.version, effectiveAt: offer.effectiveAt.toISOString(), body: offer.body as { uz: string; cy: string; ru: string } };
+    });
+    // Superadmin bergan parol bilan do'kon ochish (ilovadan). Botdagi yo'l ham xuddi shu tekshiruvdan o'tadi.
+    app.post('/api/me/shop-key', {
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { body: c.shopKeyRedeemBody, response: { 200: c.ok } },
+    }, async ({ access, body }) => {
+      const check = await checkShopKey(db, access.user.id, body.password);
+      if (check.result === 'wrong') throw new AppError('err.shopKeyWrong', { left: check.left }, 400);
+      if (check.result === 'locked') throw new AppError('err.loginLocked', { minutes: check.minutes }, 429);
+      if (check.result === 'hasShop') throw new AppError('err.shopExists');
+      await redeemShopKey(db, access.user.id, check.key.id, body.offerVersion);
       return done;
     });
     app.post('/api/me/admin-logout', { schema: { response: { 200: c.ok } } }, async ({ access }) => {
@@ -186,6 +203,24 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
     });
     app.post('/shops/:id/resume', { schema: { params: c.idParams, response: { 200: c.ok } } }, async ({ access, params }) => {
       await resumeShop(db, access, params.id);
+      return done;
+    });
+
+    const toKey = (k: Awaited<ReturnType<typeof listShopKeys>>[number]) => ({
+      id: k.id, name: k.name, phone: k.phone, region: k.region, address: k.address, taxId: k.taxId, shopId: k.shopId,
+      createdAt: k.createdAt.toISOString(), usedAt: k.usedAt?.toISOString() ?? null, revokedAt: k.revokedAt?.toISOString() ?? null,
+    });
+    app.get('/shop-keys', { schema: { response: { 200: c.shopKeyList } } }, async ({ access }) => (await listShopKeys(db, access)).map(toKey));
+    app.post('/shop-keys', { schema: { body: c.shopKeyBody, response: { 200: c.ok } } }, async ({ access, body }) => {
+      await createShopKey(db, access, body);
+      return done;
+    });
+    app.post('/shop-keys/:id/password', { schema: { params: c.idParams, body: c.shopKeyPasswordBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
+      await changeShopKeyPassword(db, access, params.id, body.password);
+      return done;
+    });
+    app.post('/shop-keys/:id/revoke', { schema: { params: c.idParams, response: { 200: c.ok } } }, async ({ access, params }) => {
+      await revokeShopKey(db, access, params.id);
       return done;
     });
 

@@ -2,6 +2,11 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Superadmin do'konni o'zi ochadi: Boshqaruv → "➕ Yangi do'kon ochish" (nom, telefon, hudud, manzil, xaritadagi joy, ish vaqti, STIR, parol). Sotuvchi botda "Kitob sotaman" → "🔑 Parol bilan kirish" yoki ilovada parolni yozadi, ofertaga rozi bo'ladi va do'kon darhol tasdiqlangan holda ochiladi (egasi, asosiy filial, rozilik yozuvi, jurnal, superadminga xabar).
+- Parol faqat scrypt xeshi bo'lib saqlanadi, bir marta ishlaydi; ishlatilmaguncha almashtirish yoki bekor qilish mumkin. 5 marta xato: 15 daqiqa qulf (boshqaruv logini bilan bitta hisoblagich).
+- Yangi `GET /api/offer`, `POST /api/me/shop-key`, `/api/admin/shop-keys` (faqat superadmin). Migratsiya `20261230090000_shop_keys`: faqat yangi jadval.
+- Test: `tests/shop-keys.test.ts` (5), e2e ga 1 qadam.
+
 - Ilova iOS uslubida: tizim shrifti (17 px), katta sarlavhalar, xira-shishali yuqori panel, segmentli almashtirgich, chegarasiz kartalar va soyalar, kulrang to'ldirilgan maydonlar, brend rangining och fonidagi ikkinchi darajali tugmalar, o'ngda › o'qli panellar. Telegram ning yorug' va qorong'i mavzusiga o'zi moslashadi. Faqat CSS o'zgardi.
 
 - Chat: bosh ekranlar pastida endi "🏷 Men sotuvchiman" / "🛍 Men xaridorman" (to'g'ridan-to'g'ri o'tish) va "☰ Menyu" (til va Superadmin shu yerda). Har ekrandagi "🌐 Til" olib tashlandi: til Menyu va /lang orqali almashadi.

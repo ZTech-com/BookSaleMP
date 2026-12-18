@@ -15,6 +15,7 @@ const AdminGrowth = lazy(() => import('./admin-growth.tsx'));
 const People = lazy(() => import('./admin-people.tsx').then((x) => ({
   default: ({ page, arg, go }: { page: string; arg: string | undefined; go: Go }) => (page === 'user' ? <x.UserPage id={arg!} go={go} /> : page === 'signals' ? <x.SignalsPage go={go} /> : <x.UsersPage go={go} />),
 })));
+const ShopKeys = lazy(() => import('./admin-keys.tsx'));
 const Metrics = lazy(() => import('./admin-people.tsx').then((x) => ({ default: x.ShopMetricsPanel })));
 
 interface Props {
@@ -27,7 +28,8 @@ interface Props {
 
 export default function Admin({ me, path: [page, arg], go, back, refresh }: Props) {
   switch (page) {
-    case 'shops': return <Shops go={go} initial={arg ?? ''} />;
+    case 'shops': return <Shops go={go} initial={arg ?? ''} superadmin={me.isSuperadmin} />;
+    case 'keys': return me.isSuperadmin ? <ShopKeys go={go} /> : null;
     case 'shop': return <ShopPage id={arg!} me={me} />;
     case 'staff': return arg ? <StaffForm id={arg} back={back} /> : <Staff go={go} />;
     case 'settings': return <SettingsPage refresh={refresh} />;
@@ -57,6 +59,7 @@ function Home({ me, go }: { me: Me; go: Go }) {
       {(d) => (
         <>
           {d.alerts.map((a) => <p className="alert" key={a.key}>{plain(t(a.key, a.params))}</p>)}
+          {me.isSuperadmin && <button className="primary" onClick={() => go('admin/keys')}>{t('keys.new')}</button>}
           {can('shops.view') && d.pending > 0 && (
             <button className="primary" onClick={() => go('admin/shops/PENDING')}>{t('adm.pending')}: {d.pending}</button>
           )}
@@ -77,7 +80,7 @@ function Home({ me, go }: { me: Me; go: Go }) {
   );
 }
 
-function Shops({ go, initial }: { go: Go; initial: string }) {
+function Shops({ go, initial, superadmin }: { go: Go; initial: string; superadmin: boolean }) {
   const [status, setStatus] = useState(initial);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -86,6 +89,7 @@ function Shops({ go, initial }: { go: Go; initial: string }) {
   return (
     <>
       <h1>{t('adm.tab.shops')}</h1>
+      {superadmin && <button className="primary" onClick={() => go('admin/keys')}>{t('keys.new')}</button>}
       <Field label={t('adm.searchShop')}><input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }} /></Field>
       <Field label={t('field.status')}>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }}>

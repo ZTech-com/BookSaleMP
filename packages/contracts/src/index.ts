@@ -69,6 +69,18 @@ const reasonFields = { status: shopStatus, statusCode: z.string().nullable(), st
 export const ownShop = publicShop.extend({ ...reasonFields, phone: z.string(), taxId: z.string(), submittedAt: z.iso.datetime() });
 
 export const adminLoginBody = z.object({ login: z.string().min(1).max(200) });
+/** Superadmin tayyorlagan do'kon va uning paroli. Tekshiruv serverda, bu yerda faqat hajm chegarasi. */
+export const shopKeyBody = z.object({
+  name: z.string().max(200), phone: z.string().max(40), region: z.string().max(4), address: z.string().max(400), location: z.string().max(500),
+  hours: z.string().max(20), days: z.string().max(10), taxId: z.string().max(30), password: z.string().max(100),
+});
+export const shopKeyPasswordBody = z.object({ password: z.string().max(100) });
+export const shopKeyItem = z.object({
+  id: z.string(), name: z.string(), phone: z.string(), region: z.string(), address: z.string(), taxId: z.string(),
+  createdAt: z.iso.datetime(), usedAt: z.iso.datetime().nullable(), revokedAt: z.iso.datetime().nullable(), shopId: z.string().nullable(),
+});
+export const shopKeyList = z.array(shopKeyItem);
+export const shopKeyRedeemBody = z.object({ password: z.string().min(1).max(100), offerVersion: z.number().int().positive() });
 export const me = z.object({
   name: z.string(), lang, isStaff: z.boolean(),
   /** Boshqaruvga kirishda login so'raladi. */
@@ -130,6 +142,7 @@ export type Permission = z.infer<typeof permission>;
 export type InviteRole = z.infer<typeof inviteRole>;
 export type StaffRole = z.infer<typeof staffRole>;
 export type ShopStatus = z.infer<typeof shopStatus>;
+export type ShopKeyItem = z.infer<typeof shopKeyItem>;
 export type RejectCode = z.infer<typeof rejectCode>;
 export type Settings = z.infer<typeof settings>;
 export type Me = z.infer<typeof me>;

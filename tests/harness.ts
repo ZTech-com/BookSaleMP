@@ -47,7 +47,7 @@ export interface World {
 const TABLES = `broadcast_recipients, broadcasts, banners, collection_books, collections, traffic_sources, book_stats, promo_uses, promo_codes, promotions, bonus_entries, referrals, post_visits, channel_posts, shop_channels, school_lists, bulk_answers, bulk_quotes,
   reconciliations, commission_entries, invoices, refunds, payment_events, payments, shop_payment_accounts, questions, cart_items, addresses, delivery_tariffs, order_groups, orders, order_items, order_status_history, order_messages, disputes, reviews, book_requests, request_offers, images, authors, publishers, books, book_aliases, book_authors, offers, offer_images, stock, stock_movements, favorites, complaints,
   book_imports, search_logs, shop_invites, ai_usage, api_tokens, fraud_signals, users, user_roles, staff_permissions, staff_invites, sessions, totp_secrets, shops, shop_members, branches, shop_documents,
-  stored_files, form_drafts, policy_versions, consents, settings, translations, outbox, processed_updates, heartbeats, isbn_metadata, audit_logs`;
+  stored_files, form_drafts, policy_versions, consents, settings, translations, outbox, processed_updates, heartbeats, isbn_metadata, shop_keys, audit_logs`;
 
 export async function createWorld(env: Record<string, string> = {}): Promise<World> {
   const db = createDb(inject('databaseUrl'));

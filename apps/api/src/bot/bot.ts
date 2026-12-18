@@ -13,6 +13,7 @@ import { openOrderLink, TRADE_FORMS, tradeCallback, tradeInput } from './orders.
 import { prompt, sellerCallback, sellerInput } from './seller.ts';
 import { removeReplyKeyboard } from './ui.ts';
 import { freshAccess, loginInput, logout } from './login.ts';
+import { shopKeyInput } from './shop-key.ts';
 
 /** Ariza savollariga javob beradigan tugmalar: ular bosilganda ariza to'xtamaydi. */
 const APPLICATION_ACTIONS = new Set(['apply', 'edit', 'reg', 'hrs', 'days', 'submit']);
@@ -215,6 +216,7 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
   inChat.on('message', async (ctx) => {
     if (!ctx.access.user.language) return chooseLanguage(ctx);
     if (await loginInput(ctx)) return;
+    if (await shopKeyInput(ctx)) return;
     if (ctx.access.isStaff && (await adminInput(ctx))) return;
     const userId = ctx.access.user.id;
     const form = await activeForm(db, userId);

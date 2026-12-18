@@ -249,6 +249,22 @@ try {
     await click('Kirish');
     await sees('Katalogdagi kitoblar');
   });
+  await step('boshqaruv: superadmin yangi do‘kon tayyorlaydi va parol beradi', async () => {
+    await open('admin');
+    await click('Yangi do‘kon ochish');
+    await sees('Do‘kon ma’lumotlarini yozing');
+    await fill('Nomi', 'Navoiy kitoblari');
+    await fill('Telefon', '+998 90 123 45 67');
+    await fill('Manzil', 'Registon ko‘chasi 12, bozor yonida');
+    await fill('Xaritadagi joy', '39.6542, 66.9597');
+    await fill('STIR', '301234567');
+    await click('Parol yaratish');
+    await look('9c-yangi-dokon');
+    await click('Do‘konni tayyorlash');
+    await sees('Parolni sotuvchiga bering');
+    await sees('Sotuvchi kutilmoqda');
+    await look('9d-dokon-tayyor');
+  });
   await step('boshqaruv: yangi kitoblar birdan tasdiqlanadi, karta, birlashtirish, bo‘limlar', async () => {
     await open('admin');
     await sees('Katalogdagi kitoblar');

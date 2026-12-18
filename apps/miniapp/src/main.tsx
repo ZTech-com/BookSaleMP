@@ -1,7 +1,7 @@
 import { Component, lazy, type ReactNode, StrictMode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Me, MemberRole, OwnShop } from '@kb/contracts';
-import { api, features, login, setTexts, t } from './api.ts';
+import type { Me, MemberRole, Offer, OwnShop } from '@kb/contracts';
+import { api, features, login, setTexts, t, useLoad } from './api.ts';
 import { Buyer } from './catalog.tsx';
 import { hasBackButton, tg } from './telegram.ts';
 import { Field, Problem } from './ui.tsx';
@@ -105,8 +105,9 @@ function Seller({ shop, role, trade, path, go, back }: { shop: OwnShop | null; r
       <>
         <h1>{shop?.name ?? t('section.seller')}</h1>
         {shop && <p>{t('status.REJECTED')}: {shop.statusNote ?? t(`reason.${shop.statusCode}`)}</p>}
+        {!shop && <ShopKeyForm />}
         <p>{t('app.continueInChat')}</p>
-        <button className="primary" onClick={() => tg!.close()}>{t('app.toChat')}</button>
+        <button className={shop ? 'primary' : undefined} onClick={() => tg!.close()}>{t('app.toChat')}</button>
       </>
     );
   }
@@ -145,6 +146,46 @@ function AdminLogin({ done }: { done(): Promise<void> }) {
 
 function Logout({ done }: { done(): Promise<void> }) {
   return <button className="quiet" onClick={async () => { await api('/me/admin-logout', 'POST'); await done(); }}>{t('login.logout')}</button>;
+}
+
+/** Administrator tayyorlagan do'konga parol bilan kirish: parol, ofertaga rozilik, do'kon ochiladi. */
+function ShopKeyForm() {
+  const offer = useLoad<Offer>('/offer');
+  const [password, setPassword] = useState('');
+  const [agree, setAgree] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!offer.data) return null;
+  const { version, body } = offer.data;
+  const submit = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api('/me/shop-key', 'POST', { password, offerVersion: version });
+      location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+      setPassword('');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="panel" onSubmit={(e) => { e.preventDefault(); if (password.trim() && agree) void submit(); }}>
+      <h2>{t('key.title')}</h2>
+      <p className="muted">{t('key.lead')}</p>
+      <Field label={t('keys.password')}>
+        <input type="password" autoComplete="off" maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+      <details>
+        <summary>{t('key.readOffer')}</summary>
+        <p className="text">{body[({ ru: 'ru', 'uz-Cyrl': 'cy' } as const)[document.documentElement.lang as 'ru' | 'uz-Cyrl'] ?? 'uz']}</p>
+      </details>
+      <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{t('key.agree')}</label>
+      <Problem text={error} />
+      <button className="primary" disabled={busy || !password.trim() || !agree}>{t('key.submit')}</button>
+    </form>
+  );
 }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {

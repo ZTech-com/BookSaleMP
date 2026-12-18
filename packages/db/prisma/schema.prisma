@@ -1666,3 +1666,27 @@ model IsbnMetadata {
 
   @@map("isbn_metadata")
 }
+
+/// Superadmin tayyorlagan do'kon. Sotuvchi botda parolni yozib, ofertaga rozi bo'lganda do'kon tasdiqlangan holda ochiladi.
+/// Parolning o'zi saqlanmaydi, faqat scrypt xeshi. Bir taklif bitta do'konni bir marta ochadi.
+model ShopKey {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String
+  phone        String
+  region       String
+  address      String
+  latitude     Float
+  longitude    Float
+  opensAt      Int       @map("opens_at")
+  closesAt     Int       @map("closes_at")
+  workDays     Int[]     @map("work_days")
+  taxId        String    @map("tax_id")
+  passwordHash String    @map("password_hash")
+  createdById  String    @map("created_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  usedAt       DateTime? @map("used_at") @db.Timestamptz
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz
+  shopId       String?   @unique @map("shop_id") @db.Uuid
+
+  @@map("shop_keys")
+}
