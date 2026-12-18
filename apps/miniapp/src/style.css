@@ -157,3 +157,96 @@ a { color: inherit; display: inline-block; padding: 10px 0; margin: -10px 0; }
 
 /* Havola va kalit: uzun bo'lsa ham ekrandan chiqmaydi, bir bosishda belgilanadi. */
 .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; background: var(--card); border: 1px solid var(--line); padding: 8px; border-radius: 8px; }
+
+/* ===== iOS uslubi =====
+   Apple Human Interface ruhida: tizim shrifti, katta sarlavhalar, chegarasiz guruhlangan ro'yxatlar,
+   to'ldirilgan maydonlar, rangli-shaffof ikkinchi darajali tugmalar, xira-shishali yuqori panel.
+   Ranglar Telegram mavzusidan olinadi, shuning uchun qorong'i va yorug' rejimda o'zi moslashadi. */
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #f2f2f7);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #fff));
+  --fill: color-mix(in srgb, var(--text) 8%, transparent);
+  --tint: color-mix(in srgb, var(--brand) 14%, transparent);
+  --on-tint: color-mix(in srgb, var(--brand) 62%, var(--text));
+  --sep: color-mix(in srgb, var(--text) 12%, transparent);
+  --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .04);
+  --r: 14px;
+}
+body {
+  font: 17px/1.4 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', Roboto, system-ui, sans-serif;
+  letter-spacing: -.01em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+
+/* Yuqori panel: varaqlaganda xira shisha bo'lib qoladi. */
+header {
+  position: sticky; top: 0; z-index: 10; max-width: none; padding: 10px max(16px, calc((100% - 688px) / 2)) 8px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+header strong { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+header .mark { border-radius: 10px; box-shadow: var(--shadow); }
+
+/* Segmentli almashtirgich: kulrang yo'lak, tanlangani oq "tugmacha". */
+.sections { background: var(--fill); border-radius: 12px; padding: 3px; gap: 2px; margin-top: 2px; }
+.sections button { min-height: 44px; border-radius: 10px; color: var(--text); font-weight: 600; transition: background .2s, box-shadow .2s; }
+.sections [aria-current] { background: color-mix(in srgb, var(--card), #fff 14%); color: var(--text); box-shadow: 0 2px 8px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04); }
+
+main { gap: 16px; padding-top: 16px; }
+
+/* Tugmalar: chegarasiz. Ikkinchi darajalisi brend rangining och fonida, asosiysi to'liq rangli. */
+button { border: 0; border-radius: 12px; background: var(--tint); color: var(--on-tint); font-weight: 600; transition: opacity .15s, transform .15s; }
+button:active { opacity: .6; transform: scale(.98); }
+.primary { background: var(--brand); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 30%, transparent); }
+.danger { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); }
+.quiet, .link { background: none; color: var(--on-tint); font-weight: 500; box-shadow: none; }
+.problem button { color: var(--on-tint); }
+
+/* Maydonlar: chegarasiz, kulrang to'ldirilgan. */
+input:not([type=checkbox]):not([type=color]), select, textarea { border: 0; border-radius: 11px; background: var(--fill); font-weight: 400; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+select { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.panel input:not([type=checkbox]):not([type=color]), .panel select, .panel textarea, .list input:not([type=checkbox]) { background-color: var(--fill); }
+.field > span, legend { font-size: 16px; color: var(--muted); padding-left: 4px; }
+
+/* Guruhlangan ro'yxatlar va kartalar: soya bilan ko'tarilgan, ichki ajratgich chapdan surilgan. */
+.list, dl, .panel, .alert, .problem, .shelf, details.panel, .chat li { border-radius: var(--r); box-shadow: var(--shadow); }
+.list li + li { border-top: 0; position: relative; }
+.list li + li::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.books li + li::before { left: 84px; }
+dl div + div { border-top: .5px solid var(--sep); }
+.list button:not(.primary) { color: var(--text); font-weight: 400; }
+.list .row > button, .row .actions button { background: var(--tint); color: var(--on-tint); font-weight: 600; border: 0; }
+.row .actions .primary { color: #fff; }
+.books b, .list b { font-weight: 600; }
+.price { font-weight: 700; letter-spacing: -.01em; }
+.cover { border: 0; border-radius: 6px; box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
+.hero { border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / .22); }
+.split > button:not(.plain) { border: 0; background: var(--fill); color: var(--text); }
+.split > .plain { background: none; color: var(--text); font-weight: 400; }
+
+/* Ochiladigan panel: o'ngda iOS uslubidagi o'q. */
+summary { list-style: none; justify-content: space-between; font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: none; }
+summary::after { content: '›'; font-size: 26px; line-height: 1; color: var(--muted); transition: rotate .2s; }
+[open] > summary::before { content: none; }
+[open] > summary::after { rotate: 90deg; }
+
+/* Bosh sahifa. */
+form.search input[type=search]:not([type=checkbox]) { background: var(--fill); border-radius: 12px; min-height: 48px; }
+.search::before { opacity: .45; }
+.tile { background: var(--card); color: var(--text); font-weight: 500; box-shadow: var(--shadow); border-radius: 16px; }
+.tile span { font-size: 28px; }
+.chips button { background: var(--card); color: var(--text); font-weight: 500; box-shadow: var(--shadow); border-radius: 999px; padding-inline: 18px; }
+.banner { border-radius: 18px; box-shadow: var(--shadow); }
+.shelf { padding: 40px 24px; }
+.shelf b { font-size: 56px; }
+.shelf p { max-width: 34ch; }
+.stars button { background: var(--fill); }
+.file { border: 0; background: var(--tint); color: var(--on-tint); font-weight: 600; border-radius: 12px; }
+.file.primary { color: #fff; }
+.code { border: 0; background: var(--fill); }
+.skeleton i { border-radius: var(--r); }
+@media (prefers-reduced-motion: reduce) { button, .sections button, summary::after { transition: none; } button:active { transform: none; } }

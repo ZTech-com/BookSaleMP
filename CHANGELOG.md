@@ -2,6 +2,8 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Ilova iOS uslubida: tizim shrifti (17 px), katta sarlavhalar, xira-shishali yuqori panel, segmentli almashtirgich, chegarasiz kartalar va soyalar, kulrang to'ldirilgan maydonlar, brend rangining och fonidagi ikkinchi darajali tugmalar, o'ngda › o'qli panellar. Telegram ning yorug' va qorong'i mavzusiga o'zi moslashadi. Faqat CSS o'zgardi.
+
 - Chat: bosh ekranlar pastida endi "🏷 Men sotuvchiman" / "🛍 Men xaridorman" (to'g'ridan-to'g'ri o'tish) va "☰ Menyu" (til va Superadmin shu yerda). Har ekrandagi "🌐 Til" olib tashlandi: til Menyu va /lang orqali almashadi.
 - Ilova: sotuvchi bosh sahifasida 13 ta tugma o'rniga 3 ta asosiy (Kitob qo'shish, Buyurtmalar, Tez sotuv) va "Ko'proq imkoniyatlar" paneli. Hech bir imkoniyat o'chirilmadi, faqat yig'ildi.
 - Ilova: kitob kartasidagi savat tugmasi faqat savatda narsa bo'lsa chiqadi ("🛒 Savatda: N").
