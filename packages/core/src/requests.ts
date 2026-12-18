@@ -70,8 +70,8 @@ const memberShop = async (db: Tx, userId: string) => {
   if (!member) throw notFound();
   return member.shop;
 };
-const visibleTo = (shop: { id: string; region: string; ownerId: string }): Prisma.BookRequestWhereInput =>
-  ({ ...open(), userId: { not: shop.ownerId }, OR: [{ region: shop.region }, { wideAt: { not: null } }], answers: { none: { shopId: shop.id } } });
+const visibleTo = (shop: { id: string; region: string; ownerId: string | null }): Prisma.BookRequestWhereInput =>
+  ({ ...open(), ...(shop.ownerId ? { userId: { not: shop.ownerId } } : {}), OR: [{ region: shop.region }, { wideAt: { not: null } }], answers: { none: { shopId: shop.id } } });
 
 export async function shopRequests(db: Tx, userId: string, page: number, size: number) {
   const where = visibleTo(await memberShop(db, userId));

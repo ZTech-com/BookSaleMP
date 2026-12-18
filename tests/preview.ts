@@ -65,8 +65,8 @@ async function seedCatalog() {
       description: 'Sahifani ko‘rish uchun yozilgan namunaviy tavsif.', coverImageId: cover?.id ?? null, barcode: i === 0 ? '9789943000001' : null,
     }, i === 7 ? 'PENDING' : 'ACTIVE', shops[0]!.id));
     for (const shop of shops.slice(0, 1 + (i % 3)))
-      await db.$transaction((tx) => putOffer(tx, shop, shop.ownerId, book.id, { price: (30_000 + i * 4_000 + shops.indexOf(shop) * 2_500) * 100, quantity: 1 + (i % 3) }));
-    if (i === 4) await complain(db, shops[1]!.ownerId, book.id, 'WRONG_INFO', 'Muallif ismi xato yozilgan');
+      await db.$transaction((tx) => putOffer(tx, shop, shop.ownerId!, book.id, { price: (30_000 + i * 4_000 + shops.indexOf(shop) * 2_500) * 100, quantity: 1 + (i % 3) }));
+    if (i === 4) await complain(db, shops[1]!.ownerId!, book.id, 'WRONG_INFO', 'Muallif ismi xato yozilgan');
   }
 }
 
@@ -93,13 +93,13 @@ async function seedTrade() {
   // Boshqa do'konlarda Payme ulangan. № 1004 to'lovni kutmoqda. Kalitlar o'ylab topilgan.
   const others = await db.shop.findMany({ where: { status: 'APPROVED', ownerId: { not: boss.id } }, orderBy: { createdAt: 'asc' } });
   for (const s of others) {
-    await db.shopMember.create({ data: { shopId: s.id, userId: s.ownerId, role: 'OWNER' } });
+    await db.shopMember.create({ data: { shopId: s.id, userId: s.ownerId!, role: 'OWNER' } });
     await db.payAccount.create({ data: { shopId: s.id, provider: 'PAYME', merchantId: 'a'.repeat(24), secretEnc: encrypt('namuna-kalit', config.ENCRYPTION_KEY), enabled: true, checkedAt: new Date() } });
   }
   const other = await db.offer.findFirstOrThrow({ where: { shopId: others[0]!.id, quantity: { gt: 1 }, book: { status: 'ACTIVE' } }, orderBy: { createdAt: 'desc' } });
   await setCartItem(db, boss.id, other.id, 1);
   const { orderIds } = await checkout(db, boss.id, { requestId: randomUUID(), shops: [{ shopId: others[0]!.id, method: 'PICKUP', payment: 'ONLINE' }], name: 'Admin', phone: '+998937654329', expectedTotal: Number(other.price) });
-  await moveOrder(db, others[0]!.ownerId, orderIds[0]!, 'ASSEMBLING');
+  await moveOrder(db, others[0]!.ownerId!, orderIds[0]!, 'ASSEMBLING');
   const yesterday = new Date(Date.now() - 86_400_000);
   await db.invoice.create({ data: { shopId: shop.id, month: new Date('2026-11-01'), amount: 22_500_000, dueAt: yesterday } });
   const account = await db.payAccount.findFirstOrThrow({ where: { shopId: others[0]!.id } });
@@ -122,7 +122,7 @@ async function seedGrowth() {
   await createShopCode(db, boss.id, { code: 'KITOB10', percent: 10, amount: null, maxDiscount: 2_000_000, minTotal: 5_000_000, usageLimit: 100, perUser: 1, endsAt: null });
   await createBundle(db, boss.id, { count: 3, price: 9_000_000, offerIds: offers.map((o) => o.id), endsAt: null });
   const other = await db.shop.findFirstOrThrow({ where: { status: 'APPROVED', ownerId: { not: boss.id } }, orderBy: { createdAt: 'asc' } });
-  await createShopCode(db, other.ownerId, { code: 'YANGI', percent: 20, amount: null, maxDiscount: null, minTotal: 0, usageLimit: null, perUser: 5, endsAt: null });
+  await createShopCode(db, other.ownerId!, { code: 'YANGI', percent: 20, amount: null, maxDiscount: null, minTotal: 0, usageLimit: null, perUser: 5, endsAt: null });
   await connectChannel(db, boss.id, { id: -1001, title: 'Samarqand kitob olami', username: 'namuna_kanal' });
   await db.shopChannel.updateMany({ data: { since: new Date(0) } });
   await planPosts(db);

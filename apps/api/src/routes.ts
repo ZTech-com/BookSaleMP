@@ -176,7 +176,7 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
       const doc = shop.documents[0];
       return {
         ...toOwnShop(shop), sameTaxId, history: history.items.map(toAudit),
-        ownerName: [shop.owner.firstName, shop.owner.lastName].filter(Boolean).join(' '), ownerUsername: shop.owner.username,
+        ownerName: shop.owner ? [shop.owner.firstName, shop.owner.lastName].filter(Boolean).join(' ') : '—', ownerUsername: shop.owner?.username ?? null,
         docExpiresOn: doc?.expiresOn?.toISOString().slice(0, 10) ?? null, docMime: doc?.file.mime ?? null, commissionBps: shop.commissionBps,
       };
     });

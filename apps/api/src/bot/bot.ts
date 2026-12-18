@@ -15,6 +15,9 @@ import { prompt, sellerCallback, sellerInput } from './seller.ts';
 import { removeReplyKeyboard } from './ui.ts';
 import { freshAccess, loginInput, logout } from './login.ts';
 import { shopKeyInput } from './shop-key.ts';
+import { publicCallback } from './public.ts';
+import { searchMyBooks, storeCallback, storeInput } from './store.ts';
+import { superCallback, superInput } from './super.ts';
 
 /** Ariza savollariga javob beradigan tugmalar: ular bosilganda ariza to'xtamaydi. */
 const APPLICATION_ACTIONS = new Set(['apply', 'edit', 'reg', 'hrs', 'days', 'submit']);
@@ -212,6 +215,12 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
     if (scope === 'sec') return openSection(ctx, a);
     if (scope === 'b' && a === 'shops') return buyerShops(ctx, Number(b));
     if (scope === 'b' && a === 'shop') return buyerShop(ctx, b);
+    if (scope === 'p') return publicCallback(ctx, a, b);
+    if (scope === 'm') return storeCallback(ctx, a, b, c);
+    if (scope === 'z') {
+      if (!ctx.access.isSuperadmin) throw new AppError('err.expiredButton');
+      return superCallback(ctx, a, b, c, ctx.callbackQuery.data.split(':')[4] ?? '');
+    }
     if (scope === 'b') return buyerCallback(ctx, a, b, c);
     if (scope === 'o') return tradeCallback(ctx, a, b, c);
     if (scope === 's') return sellerCallback(ctx, a, ctx.callbackQuery.data.slice(`s:${a}:`.length));
@@ -224,6 +233,8 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
     if (!ctx.access.user.language) return chooseLanguage(ctx);
     if (await loginInput(ctx)) return;
     if (await shopKeyInput(ctx)) return;
+    if (await storeInput(ctx)) return;
+    if (ctx.access.isSuperadmin && (await superInput(ctx))) return;
     if (ctx.access.isStaff && (await adminInput(ctx))) return;
     const userId = ctx.access.user.id;
     const form = await activeForm(db, userId);
@@ -236,8 +247,11 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
     if (form?.form === LIST_FORM) return listInput(ctx);
     if (form && TRADE_FORMS.has(form.form)) return tradeInput(ctx, form);
     if (form?.form === complaintForm) return complaintInput(ctx, (form.data as { bookId: string }).bookId);
-    // Formadan tashqarida yozilgan matn: sotuvchida kitob qo'shish, qolganlarda qidiruv.
+    // Formadan tashqarida yozilgan matn: do'kon egasida o'z kitoblaridan qidiruv, eski sotuvchi menyusida kitob qo'shish, qolganlarda qidiruv.
     const mine = ctx.access.user.lastSection === 'seller' ? await myShop(db, userId) : null;
+    if (mine?.role === 'OWNER' && ctx.message.text && !ctx.message.text.startsWith('/') && (await db.storeAccount.count({ where: { shopId: mine.shop.id } }))) {
+      return searchMyBooks(ctx, ctx.message.text);
+    }
     const shop = mine && mine.role !== 'CLERK' ? mine.shop : null;
     if (shop && (shop.status === 'PENDING' || shop.status === 'APPROVED') && !ctx.message.text?.startsWith('/')) {
       await setForm(db, userId, ADD_FORM, 'find', {});

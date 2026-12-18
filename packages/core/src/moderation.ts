@@ -48,7 +48,7 @@ export async function bookDetails(db: Tx, access: Access, id: string) {
 }
 
 /** Kitobga aloqador do'konlar: kartani ochgani va hozir sotayotganlari. */
-async function ownersOf(tx: Tx, bookId: string, createdByShop: string | null): Promise<string[]> {
+async function ownersOf(tx: Tx, bookId: string, createdByShop: string | null): Promise<(string | null)[]> {
   const shops = await tx.shop.findMany({
     where: { OR: [{ offers: { some: { bookId, archivedAt: null } } }, ...(createdByShop ? [{ id: createdByShop }] : [])] }, select: { ownerId: true },
   });

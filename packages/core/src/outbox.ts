@@ -17,7 +17,9 @@ export interface RenderedMessage {
 }
 export type SendMessage = (telegramId: bigint, message: RenderedMessage) => Promise<void>;
 
-export async function enqueue(tx: Tx, userIds: string[], payload: Notification): Promise<void> {
+/** Bo'sh qiymatlar tashlab yuboriladi: egasi hali kirmagan do'konga xabar yozilmaydi. */
+export async function enqueue(tx: Tx, ids: readonly (string | null | undefined)[], payload: Notification): Promise<void> {
+  const userIds = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (!userIds.length) return;
   await tx.outboxMessage.createMany({
     data: userIds.map((userId) => ({ userId, payload: payload as unknown as Prisma.InputJsonValue })),

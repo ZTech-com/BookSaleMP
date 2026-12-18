@@ -37,7 +37,7 @@ describe('boshqaruvga kirish chatda', () => {
     await boss.write('/start');
     expect(boss.buttons.map((b) => b.text)).toEqual(expect.arrayContaining(['O‘zbekcha', 'Ўзбекча', 'Русский']));
     await boss.tap('O‘zbekcha');
-    expect(boss.buttons.map((b) => b.text)).toEqual(['📚 Kitob olaman', '🏪 Kitob sotaman', '🌐 Til', '🔐 Superadmin']);
+    expect(boss.buttons.map((b) => b.text)).toEqual(['📚 Kitoblar', '🏪 Do‘konlar', '🔍 Qidirish', '❓ Yordam', '🔐 Do‘kon kirish', '🌐 Til', '🔐 Superadmin']);
 
     await boss.tap('Superadmin');
     expect(boss.screen).toContain('Loginni yozib yuboring');
@@ -47,11 +47,11 @@ describe('boshqaruvga kirish chatda', () => {
     expect(boss.screen).toContain('4 ta urinish qoldi');
     await boss.write(LOGIN);
     expect(deleted()).toBe(before + 2);
-    expect(boss.screen).toContain('Yangi arizalar');
+    expect(boss.screen).toContain('Boshqaruv</b>');
 
     // Login 12 soat amal qiladi: /start yana boshqaruvni ochadi.
     await boss.write('/start');
-    expect(boss.screen).toContain('Yangi arizalar');
+    expect(boss.screen).toContain('Boshqaruv</b>');
     await boss.tap('Boshqaruvdan chiqish');
     expect(boss.buttons.map((b) => b.text)).toContain('🔐 Superadmin');
     await boss.press('a:shops:0');
@@ -62,7 +62,9 @@ describe('boshqaruvga kirish chatda', () => {
 
   it("oddiy foydalanuvchi to'g'ri loginni bilsa ham kira olmaydi va xodim bilan bir xil javob oladi", async () => {
     const stranger = await start(7);
-    await stranger.tap('Superadmin');
+    // Oddiy odamga Superadmin tugmasi ko'rsatilmaydi; tugma ma'lumotini qo'lda yuborsa ham bir xil javob oladi.
+    expect(stranger.buttons.map((b) => b.text)).not.toContain('🔐 Superadmin');
+    await stranger.press('sec:admin');
     await stranger.write(LOGIN);
     expect(stranger.screen).toContain('Login noto‘g‘ri');
     await stranger.press('a:shops:0');

@@ -46,7 +46,7 @@ describe('Oddiy tarif', () => {
     const buyer = w.person(5);
     await buyer.write('/start');
     await buyer.tap('O‘zbekcha');
-    await buyer.tap('Kitob olaman');
+    await buyer.tap('Qidirish');
     await buyer.write('otkan kunlar');
     await buyer.tap('O‘tkan');
     await buyer.tap('50 000');

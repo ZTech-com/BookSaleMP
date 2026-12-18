@@ -106,7 +106,7 @@ No broken flows, dead buttons or code that doesn't compile turned up in the part
 ## 9. Missing documentation (requested by the master prompt)
 
 Present: `README.md` (setup and deploy), `CHANGELOG.md`, `DECISIONS.md`, `docs/API.md`, `docs/TEKSHIRUV-*.md`.
-Absent: `IMPLEMENTATION_PLAN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_DOCUMENTATION.md` (partly covered by `docs/API.md`), `TEST_REPORT.md`, `DEPLOYMENT.md` (covered by README).
+Added since the audit: `IMPLEMENTATION_PLAN.md`, `TEST_REPORT.md`, `ARCHITECTURE.md`, `DATABASE.md`, `DEPLOYMENT.md`. Still absent: `API_DOCUMENTATION.md` (partly covered by `docs/API.md`).
 
 ## 10. Current stage, mapped to the master prompt
 
@@ -148,3 +148,20 @@ Absent: `IMPLEMENTATION_PLAN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_DOCUMEN
 **Next (needs the owner):** run `BOSHLASH.cmd` (or `npm run dev`), then walk through `docs/TEKSHIRUV-1.md` and `-2.md` on a phone. Without an HTTPS `PUBLIC_URL` only the chat bot works (no Mini App, cart or checkout).
 
 **Next code task (proposal):** store profile gaps: owner full name, city, logo/cover, description, pickup and delivery coverage.
+
+
+## 13. Bot redesign: three roles (2026-12-18)
+
+**Status: TESTED** (automated, simulated Telegram). **Not VERIFIED** on a phone.
+
+| Area | Status | Where |
+|---|---|---|
+| Superadmin creates stores with username + temporary password (confirm step, no duplicate usernames, scrypt hash) | TESTED | `core/store.ts` createStore, `bot/super.ts` |
+| Store login: rate limit (5 → 15 min, superadmin notified), account bound to one Telegram, forced password change, logout, reset by superadmin | TESTED | storeLogin, changeStorePassword, storeLogout, resetStorePassword |
+| Owner menu: My books (filters, search, paging), Add (title/price/qty, optional author/cover), Inventory, My store, Account, Logout; edit price/qty/±1/title/author/cover, hide, delete with confirm | TESTED | `bot/store.ts` |
+| Customer without login: all books (price + stock, qty 0 hidden), stores, Latin/Cyrillic search, help; offers not merged | TESTED | `bot/public.ts`, publicOffers |
+| Superadmin: dashboard, store list (search/filter/sort/paging), store page (edit, books, reset, suspend/resume, history), global catalog moderation, events | TESTED | `bot/super.ts` |
+| Isolation: store A cannot read/change/delete store B's offers through buttons or forms; owners can't reach superadmin actions | TESTED | `tests/store.test.ts` |
+| Old features (PRO, orders, Mini App, applications, shop keys) | Kept | Public application off by default (`sellerApply`) |
+
+Known limits: store sessions don't expire by time; payments, cart and delivery are outside the default bot menus (PRO/Mini App only); no manual phone run yet.

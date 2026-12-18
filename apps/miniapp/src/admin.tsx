@@ -428,6 +428,9 @@ function SettingsForm({ initial, refresh }: { initial: Settings; refresh(): Prom
       <h2>{t('adm.set.api')}</h2>
       <label className="check"><input type="checkbox" checked={form.apiEnabled} onChange={(e) => set({ apiEnabled: e.target.checked })} />{t('adm.set.apiEnabled')}</label>
       <p className="muted">{t('adm.set.apiHint')}</p>
+      <h2>{t('adm.set.sellers')}</h2>
+      <label className="check"><input type="checkbox" checked={form.sellerApply} onChange={(e) => set({ sellerApply: e.target.checked })} />{t('adm.set.sellerApply')}</label>
+      <p className="muted">{t('adm.set.sellerApplyHint')}</p>
       {guarded && <CodeInput value={code} onChange={setCode} />}
       <Problem text={error} />
       <button className="primary" disabled={busy || (guarded && code.length !== 6)} onClick={() => run(async () => {

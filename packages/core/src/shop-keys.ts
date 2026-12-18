@@ -151,7 +151,7 @@ async function transfer(tx: Tx, key: ShopKey, userId: string, policyId: string, 
   const oldOwner = shop.ownerId;
   const { count } = await tx.shopKey.updateMany({ where: { id: key.id, ...open }, data: { usedAt: now, shopId: shop.id } });
   if (!count) throw new AppError('err.shopKeyClosed', {}, 409);
-  await tx.shopMember.deleteMany({ where: { shopId: shop.id, userId: oldOwner } });
+  if (oldOwner) await tx.shopMember.deleteMany({ where: { shopId: shop.id, userId: oldOwner } });
   const updated = await tx.shop.update({ where: { id: shop.id }, data: { ownerId: userId } });
   await tx.shopMember.create({ data: { shopId: shop.id, userId, role: 'OWNER' } });
   await tx.consent.create({ data: { userId, shopId: shop.id, policyId } });

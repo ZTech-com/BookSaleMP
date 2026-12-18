@@ -31,7 +31,7 @@ export const settings = z.object({
   tradeOpen: z.boolean(), legalName: z.string(), legalTaxId: z.string(), commissionBps: z.number(), commissionFreeDays: z.number(),
   legalBank: z.string(), invoiceDueDays: z.number(), payClick: z.boolean(), payPayme: z.boolean(), payHours: z.number(),
   bonusOpen: z.boolean(), bonusBps: z.number(), bonusMaxBps: z.number(), referralReward: z.number(),
-  aiEnabled: z.boolean(), aiDailyLimit: z.number(), aiMonthlyUsd: z.number(), apiEnabled: z.boolean(),
+  aiEnabled: z.boolean(), aiDailyLimit: z.number(), aiMonthlyUsd: z.number(), apiEnabled: z.boolean(), sellerApply: z.boolean(),
 });
 export const settingsPatch = z.object({
   brandName: z.string().trim().min(2).max(40),
@@ -57,6 +57,7 @@ export const settingsPatch = z.object({
   aiDailyLimit: z.number().int().min(1).max(100),
   aiMonthlyUsd: z.number().int().min(1).max(10_000),
   apiEnabled: z.boolean(),
+  sellerApply: z.boolean(),
   /** Komissiya, egasi va savdoni ochish uchun ikki bosqichli kod. */
   code: z.union([z.literal(''), code]),
 }).partial().strict();

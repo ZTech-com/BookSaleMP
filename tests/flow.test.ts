@@ -50,8 +50,9 @@ describe('kirish', () => {
     await p.write('/start src_reklama1');
     expect(p.buttons.map((b) => b.text)).toEqual(['Русский', 'O‘zbekcha', 'Ўзбекча']);
     await p.tap('Ўзбекча');
-    expect(p.buttons.map((b) => b.text)).toEqual(['📚 Китоб оламан', '🏪 Китоб сотаман', '🌐 Тил']);
-    await p.tap('Китоб сотаман');
+    expect(p.buttons.map((b) => b.text)).toEqual(['📚 Китоблар', '🏪 Дўконлар', '🔍 Қидириш', '❓ Ёрдам', '🔐 Дўкон кириш', '🌐 Тил']);
+    await p.tap('Дўкон кириш');
+    await p.tap('ариза');
     await p.write('/start');
     expect(p.screen).toContain('Сотувчи бўлими');
     expect((await w.db.user.findFirstOrThrow()).trafficSource).toBe('reklama1');

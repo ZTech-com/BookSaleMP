@@ -40,6 +40,8 @@ export const settingsSchema = z.object({
   aiMonthlyUsd: z.number().int().min(1).max(10_000),
   /** Do'konlarning o'z dasturlari uchun tashqi API. */
   apiEnabled: z.boolean(),
+  /** Botda ochiq sotuvchi arizasi. O'chiq: do'konlarni faqat superadmin ochadi va login beradi. */
+  sellerApply: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -47,7 +49,7 @@ const DEFAULTS: Settings = {
   brandName: 'KitobBor', brandColor: '#1F6F5C', brandLogo: '', docsWarnDays: 30, maintenance: false,
   tradeOpen: false, legalName: '', legalTaxId: '', commissionBps: 500, commissionFreeDays: 90, legalBank: '', invoiceDueDays: 10, payClick: false, payPayme: false, payHours: 24,
   bonusOpen: false, bonusBps: 100, bonusMaxBps: 2000, referralReward: 500_000,
-  aiEnabled: false, aiDailyLimit: 10, aiMonthlyUsd: 20, apiEnabled: true,
+  aiEnabled: false, aiDailyLimit: 10, aiMonthlyUsd: 20, apiEnabled: true, sellerApply: false,
 };
 
 export const tradeIsOpen = (s: Settings) => s.tradeOpen && s.legalName.length >= 3 && s.legalTaxId !== '';

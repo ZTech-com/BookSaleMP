@@ -48,7 +48,8 @@ describe('superadmin parol bilan do‘kon tayyorlaydi', () => {
     const seller = w.person(50);
     await seller.write('/start');
     await seller.tap('O‘zbekcha');
-    await seller.tap('Kitob sotaman');
+    await seller.tap('Do‘kon kirish');
+    await seller.tap('ariza');
     await seller.tap('Parol bilan kirish');
     await seller.write('notogri-parol');
     expect(seller.screen).toContain('4 ta urinish qoldi');

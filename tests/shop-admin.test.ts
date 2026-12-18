@@ -63,7 +63,8 @@ describe('superadmin do‘konni boshqaradi', () => {
     const heir = w.person(60);
     await heir.write('/start');
     await heir.tap('O‘zbekcha');
-    await heir.tap('Kitob sotaman');
+    await heir.tap('Do‘kon kirish');
+    await heir.tap('ariza');
     await heir.tap('Parol bilan kirish');
     await heir.write('yangi-ega-1');
     expect(heir.screen).toContain('urinish qoldi');
@@ -72,7 +73,7 @@ describe('superadmin do‘konni boshqaradi', () => {
     await heir.tap('Roziman');
 
     const after = await w.db.shop.findUniqueOrThrow({ where: { id: shop.id }, include: { members: true, owner: true } });
-    expect(after.owner.telegramId).toBe(60n);
+    expect(after.owner?.telegramId).toBe(60n);
     expect(after.members).toHaveLength(1);
     expect(after.members[0]).toMatchObject({ role: 'OWNER', userId: after.ownerId });
     expect(after.status).toBe('APPROVED');

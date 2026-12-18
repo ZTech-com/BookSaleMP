@@ -4,7 +4,7 @@ import type { TextKey } from '@kb/i18n';
 import { type Ctx, type Deps, html, t } from './context.ts';
 import { appButton } from './ui.ts';
 
-const COMMANDS = ['start', 'buy', 'sell', 'orders', 'cart', 'lang', 'help'] as const;
+const COMMANDS = ['start', 'buy', 'sell', 'lang', 'help'] as const;
 
 /** Telegram ilovasidagi "/" ro'yxati: o'zbekcha (asosiy) va ruscha. */
 export async function setupCommands(bot: Bot<Ctx>, deps: Deps) {

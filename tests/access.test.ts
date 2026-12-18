@@ -149,7 +149,7 @@ describe('xodimlar', () => {
 describe('superadmin sozlamalari', () => {
   it("matn o'zgarishi botda ko'rinadi, buzuq matn rad etiladi, jurnalga yoziladi", async () => {
     const boss = await w.login(SUPERADMIN);
-    const put = (value: string | null) => w.request(boss, 'PUT', '/api/admin/texts', { lang: 'uz', key: 'section.choose', value });
+    const put = (value: string | null) => w.request(boss, 'PUT', '/api/admin/texts', { lang: 'uz', key: 'p.home', value });
     expect((await put('Salom')).body.error).toBe('err.placeholders');
     expect((await put('<b>{brand}')).body.error).toBe('err.html');
     expect((await put('Xush kelibsiz, {brand}!')).status).toBe(200);

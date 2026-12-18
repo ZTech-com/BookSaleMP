@@ -208,7 +208,7 @@ const workShop = async (db: Tx, userId: string) => {
 /** Do'konga ochiq so'rovlar: yonida o'z ro'yxatidagi shu kitob narxi va qoldig'i bilan. */
 export async function shopQuotes(db: Tx, userId: string) {
   const shop = await workShop(db, userId);
-  const rows = await db.bulkQuote.findMany({ where: { ...openQuote(), userId: { not: shop.ownerId } }, include: { answers: { where: { shopId: shop.id } } }, orderBy: { createdAt: 'desc' }, take: 50 });
+  const rows = await db.bulkQuote.findMany({ where: { ...openQuote(), ...(shop.ownerId ? { userId: { not: shop.ownerId } } : {}) }, include: { answers: { where: { shopId: shop.id } } }, orderBy: { createdAt: 'desc' }, take: 50 });
   const offers = await db.offer.findMany({ where: { shopId: shop.id, bookId: { in: rows.flatMap((q) => itemsOf(q).map((i) => i.bookId)) }, condition: 'NEW', status: 'ACTIVE', archivedAt: null } });
   return rows.map((q) => ({
     id: q.id, region: q.region, createdAt: q.createdAt, answered: q.answers.length > 0,
@@ -226,7 +226,7 @@ export async function answerQuote(db: PrismaClient, userId: string, id: string, 
     const shop = await workShop(tx, userId);
     if (shop.plan !== 'PRO') throw new AppError('err.planPro');
     await tx.$queryRaw`SELECT id FROM bulk_quotes WHERE id = ${id}::uuid FOR UPDATE`;
-    const quote = await tx.bulkQuote.findFirst({ where: { id, ...openQuote(), userId: { not: shop.ownerId } } });
+    const quote = await tx.bulkQuote.findFirst({ where: { id, ...openQuote(), ...(shop.ownerId ? { userId: { not: shop.ownerId } } : {}) } });
     if (!quote) throw new AppError('err.requestClosed', {}, 409);
     const lines: AnswerLine[] = [];
     for (const { offerId, price } of prices) {

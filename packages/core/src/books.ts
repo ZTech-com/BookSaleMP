@@ -111,7 +111,8 @@ async function freeBarcode(tx: Tx, barcode: string | null | undefined, exceptId?
 
 export async function createBook(tx: Tx, input: BookInput, status: BookStatus, createdByShop: string | null): Promise<Book> {
   await freeBarcode(tx, input.barcode);
-  const authors = parseAuthors(input.authors.join(','));
+  // Do'kon tez qo'shganda muallif ixtiyoriy: bo'sh ro'yxat ham qabul qilinadi (shakllar muallifni o'zi talab qiladi).
+  const authors = input.authors.length ? parseAuthors(input.authors.join(',')) : [];
   const book = await tx.book.create({ data: { ...(await columns(tx, input)), status, createdByShop } });
   await setAuthors(tx, book.id, authors);
   await refreshSearch(tx, book.id);
@@ -136,4 +137,11 @@ export async function findTwin(db: Tx, input: Pick<BookInput, 'title' | 'authors
     },
     include: bookInclude, orderBy: [{ status: 'desc' }, { createdAt: 'asc' }],
   });
+}
+
+/** Faqat nom va muallifni almashtiradi, kartaning boshqa ma'lumotlari o'zgarmaydi. */
+export async function retitleBook(tx: Tx, id: string, title: string | undefined, authors: string[] | undefined): Promise<void> {
+  if (title !== undefined) await tx.book.update({ where: { id }, data: { title: parseTitle(title) } });
+  if (authors !== undefined) await setAuthors(tx, id, authors.length ? parseAuthors(authors.join(',')) : []);
+  await refreshSearch(tx, id);
 }

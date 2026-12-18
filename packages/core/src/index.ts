@@ -61,3 +61,4 @@ export * from './api-tokens.ts';
 export * from './people.ts';
 export * from './stock.ts';
 export * from './team.ts';
+export * from './store.ts';

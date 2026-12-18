@@ -55,6 +55,8 @@ export async function createWorld(env: Record<string, string> = {}): Promise<Wor
   await db.$executeRawUnsafe('ALTER TABLE audit_logs DISABLE TRIGGER ALL');
   await db.$executeRawUnsafe(`TRUNCATE ${TABLES} RESTART IDENTITY CASCADE`);
   await db.$executeRawUnsafe('ALTER TABLE audit_logs ENABLE TRIGGER ALL');
+  // Eski sinovlar botdagi ochiq arizadan foydalanadi. Haqiqiy standart (o'chiq) store.test.ts da alohida tekshiriladi.
+  await db.setting.create({ data: { key: 'sellerApply', value: true } });
 
   const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kitobbor-files-'));
   const config = loadConfig({

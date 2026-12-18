@@ -52,7 +52,7 @@ async function shopCard(ctx: Ctx, id: string) {
   const doc = shop.documents[0];
   const lines: [TextKey, string][] = [
     ['field.status', t(ctx, `status.${shop.status}`)],
-    ['field.owner', [owner.firstName, owner.lastName, owner.username && `@${owner.username}`].filter(Boolean).join(' ')],
+    ['field.owner', owner ? [owner.firstName, owner.lastName, owner.username && `@${owner.username}`].filter(Boolean).join(' ') : '—'],
     ['field.phone', shop.phone],
     ['field.region', t(ctx, regionKey(shop.region))],
     ['field.address', shop.address],

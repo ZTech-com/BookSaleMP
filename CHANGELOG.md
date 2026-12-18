@@ -2,6 +2,19 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+### Botning yangi tuzilishi: superadmin, do‘kon egasi, xaridor
+- **Superadmin do‘kon ochadi:** nom → egasi → login → parol (yoki avtomatik) → telefon/manzil (ixtiyoriy) → tekshirish → yaratish. Login takrorlanmaydi, parol faqat scrypt xeshi. Ekranda login va parol bir marta ko‘rsatiladi.
+- **Do‘kon egasi login va parol bilan kiradi** («🔐 Do‘kon kirish»). Birinchi kirishda parolni almashtirmaguncha boshqa tugma ishlamaydi. 5 ta xato urinishdan keyin 15 daqiqa blok va superadminga xabar. Hisob birinchi kirgan Telegram akkauntiga bog‘lanadi. Chiqish bor. Superadmin parolni tiklaydi (hozirgi odam chiqariladi).
+- **Do‘kon menyusi:** Kitoblarim (filtr, qidiruv, sahifalar), Yangi kitob (faqat nom, narx, son; muallif va rasm ixtiyoriy; tekshirish ekrani; ikki bosish bitta kitob), Ombor, Do‘konim, Hisob sozlamalari, Chiqish. Kitob sahifasida: narx, son, ±1, nomi, muallif, rasm, yashirish, o‘chirish (tasdiq bilan).
+- **Xaridor kirishsiz:** Kitoblar (hamma do‘konlar, narx va son, tugaganlar ko‘rinmaydi), Do‘konlar, Qidirish (lotin/kirill), Yordam. Do‘konlar takliflari birlashtirilmaydi.
+- **Superadmin menyusi:** Umumiy ko‘rinish (haqiqiy raqamlar), Yangi do‘kon, Barcha do‘konlar (qidiruv, holat filtri, saralash, sahifalar), do‘kon sahifasi (tahrir, kitoblari, parol tiklash / login berish, to‘xtatish / faollashtirish, tarix), Umumiy katalog (qidiruv, xaridordan yashirish), Xabarlar, Sozlamalar (avvalgi boshqaruv). Ochiq arizalar, tekshiriladigan kitoblar va shikoyatlar bo‘lsa, bosh sahifada tugma chiqadi.
+- Botdagi ochiq sotuvchi arizasi standart holatda o‘chiq (`sellerApply` sozlamasi, ilovadagi Sozlamalardan yoqiladi). Eski imkoniyatlar (PRO, buyurtmalar, ilova) o‘chirilmadi.
+- Migratsiya `20270103090000_store_accounts` (faqat qo‘shadi): `store_accounts` jadvali, `shops.owner_id` endi bo‘sh bo‘lishi mumkin, `users` ga ikki ustun, `other` kategoriyasi.
+- Yangi hujjatlar: `ARCHITECTURE.md`, `DATABASE.md`, `DEPLOYMENT.md`. `docs/QOLLANMA.md` yangilandi.
+- Test: `tests/store.test.ts` (superadmin, do‘kon egasi, xaridor, ajratish yo‘llari).
+
+### Avvalgi o‘zgarishlar
+
 - Telefonda ilova to'liq ekranda ochiladi (Telegram 8.0+), pastga surilganda yopilib ketmaydi; sarlavha Telegram tugmalari va telefon "bo'yni" ostiga kirmaydi. Kompyuterda oddiy oyna. Qisqa qo'llanma: `docs/QOLLANMA.md`.
 - Tariflar: **Oddiy** va **PRO**. Oddiy do‘kon aksiya, bepul yetkazish, to‘lov hisobi va ulgurji javobni server tomonida ham yoqa olmaydi (`err.planPro`), lekin eski aksiyasini o‘chira oladi. Oddiy: xaridor kitoblarni va ularning sonini ko'radi ("4 dona bor"), do'konga borib oladi; sotuvchi kitob va qoldiqni yuritadi, do'kondagi sotuvni kiritadi va hisobotda hisob-kitobni ko'radi. PRO: qo'shimcha onlayn buyurtma, to'lov, yetkazish, komissiya, aksiyalar, ulgurji so'rovlar. Server tekshiradi: Oddiy do'kon kitobi savatga tushmaydi (`err.shopBasic`), buyurtma va "Topib bering" javobi ham. Superadmin do'kon sahifasida tarifni bir bosishda almashtiradi (audit `shop.plan`, egasiga xabar), do'kon kaliti yaratishda tarifni tanlaydi. Oddiyga o'tganda bu do'kon kitoblari savatlardan olinadi; boshlangan buyurtmalar odatdagidek tugaydi. Hozirgi do'konlar PRO bo'lib qoldi (hech narsa yo'qolmadi), yangilari Oddiy. Migratsiya `20270102090000_shop_plans` (faqat qo'shadi).
 - Hisob-kitob: do'kondagi sotuv summasi endi yoziladi (sotuv paytidagi narx × dona). Hisobotda: do'kondagi sotuv summasi, jami tushum (onlayn + do'kon), omborda nechta kitob va qanchalik qiymatda. Ilovada ham, botda ham.
