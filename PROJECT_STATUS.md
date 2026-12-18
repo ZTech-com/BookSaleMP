@@ -65,11 +65,11 @@ Monorepo: `apps/{api,miniapp,worker}`, `packages/{contracts,core,db,i18n}`, `tes
 | Check | Result |
 |---|---|
 | `npm run typecheck` (server + Mini App) | **PASS** (exit 0) |
-| `vitest run` (8 suites, ~141 test cases, real PostgreSQL in a temp dir) | _see §4a_ |
+| `vitest run` (8 suites, real PostgreSQL in a temp dir) | **PASS**: 8/8 files, 132/132 tests, 300 s |
 | `npm run e2e` (Chrome), `npm run bench` | Not run in this audit |
 
 ### 4a. Test results
-_Filled in below once the run finished._
+All 132 tests passed. The only noise is a `pg` deprecation warning (concurrent `client.query()`), which needs fixing before `pg@9`.
 
 ## 5. Critical problems and risks
 
@@ -136,6 +136,6 @@ Absent: `IMPLEMENTATION_PLAN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_DOCUMEN
 
 ## 12. Exact next task (awaiting approval)
 
-**Task 1: version-control baseline (no code changes).** `git init`, confirm `.env` is ignored, and make an initial commit of the current 0.6.0 tree. Then run `npm run e2e` and record the results in `TEST_REPORT.md`.
+**Task 1: version-control baseline. DONE 2026-12-18:** git initialised, `.env` confirmed ignored, secret scan clean, baseline pushed to `github.com/ZTech-com/BookSaleMP` (branch `main`, **public repo**). Remaining part of Task 1: run `npm run e2e` and record the results in `TEST_REPORT.md`.
 
 **First code task after that: ISBN external metadata lookup.** When a scanned or typed ISBN is not in the catalog, query a configured provider, starting with Open Library, which needs no key. Prefill the new-card form for the seller to confirm. Cache the result, never auto-publish, and fall back to manual entry when the provider fails. Covered by unit tests with a mocked provider.
