@@ -4,6 +4,7 @@ import type { Me, MemberRole, Offer, OwnShop } from '@kb/contracts';
 import { api, features, login, setTexts, t, useLoad } from './api.ts';
 import { Buyer } from './catalog.tsx';
 import { hasBackButton, tg, startPath } from './telegram.ts';
+import { TabBar } from './tabbar.tsx';
 import { Field, Problem } from './ui.tsx';
 import './style.css';
 
@@ -90,15 +91,16 @@ function App() {
         <Suspense fallback={<div className="skeleton"><i /><i /><i /></div>}>
           {section === 'admin' && me.isStaff ? <><Admin me={me} path={rest} go={go} back={back} refresh={start} />{me.adminGate && rest.length === 0 && <Logout done={async () => { await start(); open('buyer'); }} />}</>
             : section === 'login' || (section === 'admin' && me.adminGate) ? <AdminLogin done={async () => { await start(); open('admin'); }} />
-            : section === 'seller' ? <Seller shop={me.shop} role={me.role} trade={me.trade} path={rest} go={go} back={back} />
+            : section === 'seller' ? <Seller shop={me.shop} role={me.role} rights={me.rights} trade={me.trade} path={rest} go={go} back={back} />
             : <Buyer path={rest} me={me} go={go} sell={() => open('seller')} />}
         </Suspense>
       </main>
+      {section === 'buyer' && <TabBar key={`tab:${path}`} path={path} trade={me.trade} open={open} />}
     </>
   );
 }
 
-function Seller({ shop, role, trade, path, go, back }: { shop: OwnShop | null; role: MemberRole | null; trade: boolean; path: string[]; go: Go; back(): void }) {
+function Seller({ shop, role, rights, trade, path, go, back }: { shop: OwnShop | null; role: MemberRole | null; rights: string[]; trade: boolean; path: string[]; go: Go; back(): void }) {
   if (shop && role && role !== 'OWNER' && shop.status !== 'APPROVED') return <><h1>{shop.name}</h1><p className="alert">{t('team.closed')}</p></>;
   if (!shop || !role || shop.status === 'REJECTED') {
     return (
@@ -111,7 +113,7 @@ function Seller({ shop, role, trade, path, go, back }: { shop: OwnShop | null; r
       </>
     );
   }
-  return <SellerShop shop={shop} role={role} trade={trade && shop.status === 'APPROVED'} path={path} go={go} back={back} />;
+  return <SellerShop shop={shop} role={role} rights={rights} trade={trade && shop.status === 'APPROVED'} path={path} go={go} back={back} />;
 }
 
 /** Boshqaruvga kirish. Server login va akkaunt rolini o'zi tekshiradi, ilova faqat natijani ko'rsatadi. */

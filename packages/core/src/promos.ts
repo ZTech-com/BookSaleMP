@@ -1,8 +1,8 @@
 import type { PrismaClient, PromoCode, Promotion, Tx } from '@kb/db';
 import { type Access, requirePermission } from './access.ts';
+import { shopWithRight } from './team.ts';
 import { audit } from './audit.ts';
 import { AppError, notFound } from './errors.ts';
-import { ownedShop } from './finance.ts';
 import { formatSom, MIN_PRICE, TIYIN } from './offers.ts';
 import { getSettings } from './settings.ts';
 import { consumeTotp } from './staff.ts';
@@ -166,19 +166,19 @@ async function listCodes(db: Tx, shopId: string | null) {
 
 /** Do'kon chegirmalari egasining puli: menejer va sotuvchiga yopiq. */
 export async function shopPromos(db: Tx, userId: string) {
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerPromos');
   const [promotions, codes] = await Promise.all([db.promotion.findMany({ where: { shopId: shop.id }, orderBy: { id: 'asc' } }), listCodes(db, shop.id)]);
   const offers = await db.offer.findMany({ where: { id: { in: promotions.flatMap((p) => p.offerIds) } }, select: { id: true, book: { select: { title: true } } } });
   const title = new Map(offers.map((o) => [o.id, o.book.title]));
   return { promotions: promotions.map((p) => ({ ...p, titles: p.offerIds.map((id) => title.get(id) ?? '—') })), codes };
 }
 
-export const createShopCode = async (db: PrismaClient, userId: string, input: CodeInput) => createCode(db, userId, (await ownedShop(db, userId)).id, input);
-export const switchShopCode = async (db: PrismaClient, userId: string, id: string, enabled: boolean) => switchCode(db, userId, (await ownedShop(db, userId)).id, id, enabled);
+export const createShopCode = async (db: PrismaClient, userId: string, input: CodeInput) => createCode(db, userId, (await shopWithRight(db, userId, 'managerPromos')).id, input);
+export const switchShopCode = async (db: PrismaClient, userId: string, id: string, enabled: boolean) => switchCode(db, userId, (await shopWithRight(db, userId, 'managerPromos')).id, id, enabled);
 
 /** null: bepul yetkazish o'chadi. */
 export async function setFreeDelivery(db: PrismaClient, userId: string, minTotal: number | null): Promise<void> {
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerPromos');
   if (minTotal !== null && minTotal < MIN_PRICE) throw new AppError('err.price');
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM shops WHERE id = ${shop.id}::uuid FOR UPDATE`;
@@ -189,7 +189,7 @@ export async function setFreeDelivery(db: PrismaClient, userId: string, minTotal
 }
 
 export async function createBundle(db: PrismaClient, userId: string, input: { count: number; price: number; offerIds: string[]; endsAt: Date | null }): Promise<void> {
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerPromos');
   const offerIds = [...new Set(input.offerIds)];
   if (input.price < MIN_PRICE) throw new AppError('err.price');
   if (input.endsAt && input.endsAt <= new Date()) throw new AppError('err.promoDate');
@@ -207,7 +207,7 @@ export async function createBundle(db: PrismaClient, userId: string, input: { co
 }
 
 export async function removeBundle(db: PrismaClient, userId: string, id: string): Promise<void> {
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerPromos');
   const { count } = await db.promotion.deleteMany({ where: { id, shopId: shop.id, kind: 'BUNDLE' } });
   if (!count) throw notFound();
   await audit(db, { actorId: userId, action: 'promo.bundleRemove', entity: 'shop', entityId: shop.id, before: { id } });

@@ -81,6 +81,8 @@ export const shopToday = z.object({
 export const customerPage = z.object({ total: z.number(), items: z.array(z.object({ id: z.string(), name: z.string(), phone: z.string(), orders: z.number(), spent: z.number(), last: z.iso.datetime() })) });
 export type ShopToday = z.infer<typeof shopToday>;
 export type CustomerPage = z.infer<typeof customerPage>;
+export const staffRightsBody = z.object({ rights: z.array(z.enum(['managerReports', 'managerPromos', 'clerkCatalog'])).max(3) });
+export const mutedBody = z.object({ muted: z.array(z.enum(['daily', 'stock'])).max(2) });
 export const shopEditBody = shopKeyBody.omit({ password: true });
 export const shopNoteBody = z.object({ text: z.string().max(1000) });
 export const shopNoteList = z.array(z.object({ id: z.string(), text: z.string(), author: z.string(), createdAt: z.iso.datetime() }));
@@ -100,6 +102,8 @@ export const me = z.object({
   brand: settings.pick({ brandName: true, brandColor: true, brandLogo: true }), botUsername: z.string(), shop: ownShop.nullable(), trade: z.boolean(),
   /** Do'kondagi o'rni: egasi, menejer yoki sotuvchi. */
   role: memberRole.nullable(),
+  /** Egasi xodimlarga bergan qo'shimcha huquqlar va o'chirilgan bildirishnomalar. */
+  rights: z.array(z.string()), muted: z.array(z.string()),
   /** AI yordamchi ishlaydimi: kalit bor va sozlamada yoqilgan. */
   ai: z.boolean(),
   texts: z.record(z.string(), z.string()),

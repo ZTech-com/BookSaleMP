@@ -3,7 +3,8 @@ import type { LangCode } from '@kb/i18n';
 import { type Access, requirePermission } from './access.ts';
 import { cards } from './catalog.ts';
 import { AppError } from './errors.ts';
-import { ownedShop } from './finance.ts';
+import { shopWithRight } from './team.ts';
+import { audible } from './workspace.ts';
 import { startOfToday } from './format.ts';
 import { formatSom } from './offers.ts';
 import { enqueue } from './outbox.ts';
@@ -98,7 +99,7 @@ const LENGTH: Record<Period, number> = { today: 1, week: 7, month: 30 };
 
 /** Tushum: do'kon kitob uchun olgan pul, yetkazish haqisiz va o'zi bergan chegirmasiz. */
 export async function shopReport(db: Tx, userId: string, period: Period, now = new Date()) {
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerReports');
   const from = new Date(startOfToday(now).getTime() - (LENGTH[period] - 1) * DAY);
   const mine = sql`o.shop_id = ${shop.id}::uuid AND o.created_at >= ${from} AND ${counted}`;
   const [[sum], [quick], top, idle, wanted] = await Promise.all([
@@ -125,7 +126,7 @@ export async function shopReport(db: Tx, userId: string, period: Period, now = n
 
 export async function shopReportExcel(db: Tx, userId: string, texts: Texts, lang: LangCode, period: Period): Promise<Buffer> {
   const r = await shopReport(db, userId, period);
-  const shop = await ownedShop(db, userId);
+  const shop = await shopWithRight(db, userId, 'managerReports');
   const t = (key: Parameters<Texts['t']>[1]) => texts.t(lang, key);
   const orders = await db.order.findMany({ where: { shopId: shop.id, createdAt: { gte: r.from } }, orderBy: { createdAt: 'asc' }, take: 20_000 });
   const date = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short' });
@@ -177,7 +178,7 @@ export async function dailyReports(db: PrismaClient, now = new Date()): Promise<
     for (const r of rows) {
       // Hech narsa bo'lmagan kunda xabar yo'q: har kuni kelgan nolni odam o'qimay qo'yadi.
       if (!r.orders && !r.reviews && !r.ship) continue;
-      await enqueue(tx, owners.filter((o) => o.shopId === r.id).map((o) => o.userId), { key: 'notify.dailyShop', params: { orders: r.orders, revenue: formatSom(r.revenue), reviews: r.reviews, ship: r.ship }, buttons: [{ key: 'report.open', data: 's:rep:today' }] });
+      await enqueue(tx, await audible(tx, owners.filter((o) => o.shopId === r.id).map((o) => o.userId), 'daily'), { key: 'notify.dailyShop', params: { orders: r.orders, revenue: formatSom(r.revenue), reviews: r.reviews, ship: r.ship }, buttons: [{ key: 'report.open', data: 's:rep:today' }] });
     }
   }, { timeout: 30_000 });
 }

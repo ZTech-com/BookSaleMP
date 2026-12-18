@@ -19,7 +19,7 @@ export default function Trade({ path: [page, id], me, go }: { path: string[]; me
     case 'school': return <NewList go={go} />;
     case 'list': return <ListPage id={id!} go={go} />;
     case 'quotes': return <Quotes go={go} />;
-    default: return <Profile trade={me.trade} go={go} />;
+    default: return <Profile trade={me.trade} muted={me.muted} staff={Boolean(me.shop)} go={go} />;
   }
 }
 
@@ -237,7 +237,7 @@ function Requests({ open, go }: { open: boolean; go: Go }) {
   );
 }
 
-function Profile({ trade, go }: { trade: boolean; go: Go }) {
+function Profile({ trade, muted, staff, go }: { trade: boolean; muted: string[]; staff: boolean; go: Go }) {
   const [note, setNote] = useState('');
   const { busy, error, run } = useAction();
   if (note === 'gone') return <><p role="status">{t('profile.deleted')}</p><button className="primary" onClick={() => tg!.close()}>{t('app.toChat')}</button></>;
@@ -251,6 +251,7 @@ function Profile({ trade, go }: { trade: boolean; go: Go }) {
         <li><button onClick={() => go('buyer/favorites')}>{t('buyer.favorites')}</button></li>
       </ul>
       <Bonus />
+      {staff && <Mute initial={muted} />}
       <button disabled={busy} onClick={() => run(async () => { await api('/me/export', 'POST'); setNote('sent'); })}>{t('profile.export')}</button>
       {note && <p className="saved" role="status">{t('app.sentToChat')}</p>}
       <Problem text={error} />
@@ -258,5 +259,25 @@ function Profile({ trade, go }: { trade: boolean; go: Go }) {
         {(close) => <><p>{t('profile.deleteAsk')}</p><Actions busy={busy} label={t('profile.delete')} close={close} run={() => run(async () => { await api('/me/delete', 'POST'); setNote('gone'); })} /></>}
       </Reveal>
     </>
+  );
+}
+
+/** Do'kon xodimi keraksiz bildirishnomani o'chiradi. Buyurtma va to'lov xabarlari o'chmaydi. */
+function Mute({ initial }: { initial: string[] }) {
+  const [muted, setMuted] = useState(initial);
+  const { busy, error, run } = useAction();
+  return (
+    <section className="panel">
+      <h2>{t('mute.title')}</h2>
+      <p className="muted">{t('mute.lead')}</p>
+      {(['daily', 'stock'] as const).map((k) => (
+        <label key={k} className="check">
+          <input type="checkbox" checked={!muted.includes(k)} disabled={busy}
+            onChange={(e) => { const next = e.target.checked ? muted.filter((x) => x !== k) : [...muted, k]; void run(async () => { await api('/me/muted', 'PUT', { muted: next }); setMuted(next); }); }} />
+          {t(`mute.${k}`)}
+        </label>
+      ))}
+      <Problem text={error} />
+    </section>
   );
 }

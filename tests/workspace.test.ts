@@ -76,3 +76,53 @@ describe('do‘kon bosh sahifasi', () => {
     expect((await w.request(other.token, 'GET', '/api/customers?page=0')).body.total).toBe(0);
   });
 });
+
+describe('egasi xodimlarga huquq beradi', () => {
+  async function join(telegramId: number, role: 'MANAGER' | 'CLERK') {
+    const link = (await w.request(shop.token, 'POST', '/api/team/invites', { role })).body.link as string;
+    const person = w.person(telegramId);
+    await person.write('/start');
+    await w.db.user.updateMany({ where: { telegramId: BigInt(telegramId) }, data: { language: 'uz' } });
+    await person.write(`/start team_${/start=team_([\w-]+)$/.exec(link)![1]}`);
+    return w.login(telegramId);
+  }
+
+  it('odatda: menejer hisobot va aksiyani, sotuvchi kitobni ko‘rmaydi; huquq berilgach ochiladi; olib qo‘yilsa yopiladi', async () => {
+    const manager = await join(20, 'MANAGER');
+    const clerk = await join(21, 'CLERK');
+    const a = await offer('Bir', 5);
+    expect((await w.request(manager, 'GET', '/api/trade/report?period=today')).status).toBe(404);
+    expect((await w.request(manager, 'GET', '/api/trade/promos')).status).toBe(404);
+    expect((await w.request(manager, 'GET', '/api/customers?page=0')).status).toBe(404);
+    expect((await w.request(manager, 'GET', '/api/workspace')).body.revenue).toBeNull();
+    expect((await w.request(clerk, 'PATCH', `/api/shop/offers/${a}`, { price: 6_000_000, quantity: 5 })).status).toBe(404);
+
+    // Faqat egasi huquq beradi.
+    expect((await w.request(manager, 'PUT', '/api/team-rights', { rights: ['managerReports'] })).status).toBe(404);
+    expect((await w.request(shop.token, 'PUT', '/api/team-rights', { rights: ['managerReports', 'managerPromos', 'clerkCatalog'] })).status).toBe(200);
+    expect((await w.request(shop.token, 'GET', '/api/team')).body.rights).toEqual(['managerReports', 'managerPromos', 'clerkCatalog']);
+    expect((await w.request(manager, 'GET', '/api/trade/report?period=today')).status).toBe(200);
+    expect((await w.request(manager, 'GET', '/api/trade/promos')).status).toBe(200);
+    expect((await w.request(manager, 'GET', '/api/customers?page=0')).status).toBe(200);
+    expect((await w.request(clerk, 'PATCH', `/api/shop/offers/${a}`, { price: 6_000_000, quantity: 5 })).status).toBe(200);
+    // Sotuvchiga menejer huquqi o'tmaydi, pul va jamoa baribir faqat egasida.
+    expect((await w.request(clerk, 'GET', '/api/trade/report?period=today')).status).toBe(404);
+    expect((await w.request(manager, 'GET', '/api/trade/money')).status).toBe(404);
+    expect((await w.request(manager, 'GET', '/api/team')).status).toBe(404);
+
+    expect((await w.request(shop.token, 'PUT', '/api/team-rights', { rights: [] })).status).toBe(200);
+    expect((await w.request(manager, 'GET', '/api/trade/report?period=today')).status).toBe(404);
+    expect((await w.request(clerk, 'PATCH', `/api/shop/offers/${a}`, { price: 6_000_000, quantity: 5 })).status).toBe(404);
+    expect(await w.db.auditLog.count({ where: { action: 'team.rights' } })).toBe(2);
+  });
+
+  it('bildirishnoma o‘chirilsa, kechki yakun kelmaydi; /me da ko‘rinadi', async () => {
+    expect((await w.request(shop.token, 'PUT', '/api/me/muted', { muted: ['daily', 'stock'] })).status).toBe(200);
+    expect((await w.request(shop.token, 'GET', '/api/me')).body.muted).toEqual(['daily', 'stock']);
+    const { audible } = await import('@kb/core');
+    const owner = await w.db.user.findUniqueOrThrow({ where: { telegramId: 1n } });
+    expect(await audible(w.db, [owner.id], 'daily')).toEqual([]);
+    expect((await w.request(shop.token, 'PUT', '/api/me/muted', { muted: [] })).status).toBe(200);
+    expect(await audible(w.db, [owner.id], 'daily')).toEqual([owner.id]);
+  });
+});

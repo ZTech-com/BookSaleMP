@@ -64,17 +64,23 @@ const run = async (expression: string) => {
 };
 const q = JSON.stringify;
 const sees = (text: string) => until(`"${text}"`, () => run(`Boolean(document.body?.innerText.includes(${q(text)}))`)).catch(async (e) => {
-  throw new Error(`${(e as Error).message}\nEkranda:\n${await run('document.body.innerText')}`);
+  throw new Error(`${(e as Error).message}\nEkranda:\n${await run("document.body?.innerText ?? '(sahifa bo‘sh)'")}`);
 });
 const click = async (text: string, at = 0) => {
   const find = `[...document.querySelectorAll('button,summary,label.check')].filter((b) => !b.disabled && (b.innerText.includes(${q(text)}) || (b.getAttribute('aria-label') ?? '').includes(${q(text)})))[${at}]`;
   await until(`tugma "${text}"`, () => run(`Boolean(${find})`)).catch(async (e) => { throw new Error(`${(e as Error).message}\nEkranda:\n${await run('document.body.innerText')}`); });
   await run(`${find}.click()`);
 };
+/** Sahifa endigina qayta chizilayotgan bo'lsa, yozilgan matn eski maydonga tushib yo'qoladi: maydonda paydo bo'lguncha qayta yoziladi. */
 const type = async (selector: string, text: string) => {
   await until(selector, () => run(`Boolean(document.querySelector(${q(selector)}))`));
-  await run(`(() => { const i = document.querySelector(${q(selector)}); i.focus(); i.select(); })()`);
-  await cdp('Input.insertText', { text });
+  for (let i = 0; i < 5; i++) {
+    await run(`(() => { const i = document.querySelector(${q(selector)}); i.focus(); i.select(); })()`);
+    await cdp('Input.insertText', { text });
+    await new Promise((r) => setTimeout(r, 150));
+    if (String(await run(`document.querySelector(${q(selector)}).value`)).toLowerCase() === text.toLowerCase()) return;
+  }
+  throw new Error(`${selector}: matn yozilmadi`);
 };
 const field = (label: string) => `(() => { const l = [...document.querySelectorAll('label.field')].find((x) => x.innerText.includes(${q(label)})); const i = l.querySelector('input,textarea'); i.focus(); i.select(); })()`;
 const fill = async (label: string, text: string) => {
@@ -87,7 +93,7 @@ const attach = async (selector: string, file: string) => {
   const { nodeId } = await cdp('DOM.querySelector', { nodeId: root.nodeId, selector });
   await cdp('DOM.setFileInputFiles', { nodeId, files: [file] });
 };
-/** 360 px da yon tomonga siljimasin, matn 16 px dan, tugma 44 px dan kichik bo'lmasin. */
+/** 360 px da yon tomonga siljimasin, matn 16 px dan, tugma 44 px dan kichik bo'lmasin. Sarlavha va pastki panel (ikonka ostidagi qisqa yozuv) bundan mustasno. */
 const look = async (name: string) => {
   await until('rasmlar', () => run('[...document.images].filter((i) => i.loading !== "lazy").every((i) => i.complete)'));
   await sleep(200);
@@ -96,7 +102,7 @@ const look = async (name: string) => {
     if (document.documentElement.scrollWidth > innerWidth) out.push('yon tomonga siljiydi: ' + document.documentElement.scrollWidth);
     for (const e of document.querySelectorAll('body *')) {
       const r = e.getBoundingClientRect();
-      if (!r.width || !r.height || e.closest('header')) continue;
+      if (!r.width || !r.height || e.closest('header, .tabbar')) continue;
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 16) out.push('kichik matn: ' + e.textContent.slice(0, 40));
       if (['BUTTON', 'SELECT', 'SUMMARY'].includes(e.tagName) && r.height < 44) out.push('past tugma ' + Math.round(r.height) + ': ' + e.innerText.slice(0, 40));
     }
@@ -157,7 +163,7 @@ try {
     await click('Filtr');
     await look('3-filtr');
     await open('buyer');
-    await click('Sevimlilar');
+    await click('Sevimli', 0);
     await click('O‘tkan kunlar');
     await click('Shikoyat qilish');
     await look('4-shikoyat');

@@ -73,12 +73,10 @@ function Search({ trade, go, sell }: { trade: boolean; go: Go; sell(): void }) {
         <input type="search" enterKeyHint="search" aria-label={t('app.search')} placeholder={t('app.search')} maxLength={120} value={f.q} onChange={(e) => set({ q: e.target.value })} />
       </form>
       <nav className="tiles">
-        <Tile text={t('buyer.favorites')} onClick={() => go('buyer/favorites')} />
+        {/* Sevimli, savat, buyurtmalar va profil pastki panelda. */}
         <Tile text={t('buyer.shops')} onClick={() => go('buyer/shops')} />
-        {trade && <CartButton go={go} />}
-        {trade && <Tile text={t('buyer.orders')} onClick={() => go('buyer/orders')} />}
+        {trade && <Tile text={t('buyer.request')} onClick={() => go('buyer/requests')} />}
         {features.ai && <Tile text={t('ai.open')} onClick={() => go('buyer/ai')} />}
-        <Tile text={t('buyer.profile')} onClick={() => go('buyer/profile')} />
       </nav>
       {browsing && <Showcase go={go} />}
       {bare ? (

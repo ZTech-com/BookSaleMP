@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as c from '@kb/contracts';
 import {
-  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, editShop, listShopNotes, addShopNote, createTransferKey, inspectShop, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
+  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, setMuted, editShop, listShopNotes, addShopNote, createTransferKey, inspectShop, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
   listOffers, listPublicShops, listShops, listStaff, loadAccess, myShop, notFound, publicShop, publishOffer, readStored, rejectShop,
   requirePermission, resumeShop, saveText, searchTexts, sessionUser, setLanguage, shopCertificate, shopDetails,
   suspendShop, tradeIsOpen, upsertUser, verifyInitData, AppError,
@@ -74,8 +74,12 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
       const visible = Object.entries(texts.all(lang)).filter(([key]) => access.isStaff || !isStaffKey(key));
       return {
         name: user.firstName, lang, isStaff: access.isStaff, adminGate: Boolean(config.ADMIN_LOGIN_HASH), isSuperadmin: access.isSuperadmin, permissions: [...access.permissions],
-        brand, botUsername, shop: mine && toOwnShop(mine.shop), role: mine?.role ?? null, ai, trade: tradeIsOpen(brand), texts: Object.fromEntries(visible),
+        brand, botUsername, shop: mine && toOwnShop(mine.shop), role: mine?.role ?? null, rights: mine?.shop.staffRights ?? [], muted: user.muted, ai, trade: tradeIsOpen(brand), texts: Object.fromEntries(visible),
       };
+    });
+    app.put('/api/me/muted', { schema: { body: c.mutedBody, response: { 200: c.ok } } }, async ({ access, body }) => {
+      await setMuted(db, access.user.id, body.muted);
+      return { ok: true as const };
     });
     app.post('/api/me/admin-login', {
       config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { body: c.adminLoginBody, response: { 200: c.ok } },

@@ -39,14 +39,43 @@ export function TeamPage() {
       )}
       <Problem text={error} />
       <Loaded state={state}>
-        {({ members, invites }) => (
+        {({ members, invites, rights }) => (
           <>
+            <Rights initial={rights} />
             {invites > 0 && <p className="muted">{t('team.pending', { count: invites })}</p>}
             <ul className="list">{members.map((m) => <Member key={m.id} member={m} reload={state.reload} />)}</ul>
           </>
         )}
       </Loaded>
     </>
+  );
+}
+
+const RIGHTS = ['managerReports', 'managerPromos', 'clerkCatalog'] as const;
+/** Tayyor to'plamlar: bir bosishda odatiy holat. */
+const PRESETS: Record<string, readonly string[]> = { strict: [], trusted: ['managerReports', 'managerPromos'], small: RIGHTS };
+
+function Rights({ initial }: { initial: string[] }) {
+  const [rights, setRights] = useState(initial);
+  const [saved, setSaved] = useState(false);
+  const { busy, error, run } = useAction();
+  const save = (next: readonly string[]) => run(async () => { await api('/team-rights', 'PUT', { rights: next }); setRights([...next]); setSaved(true); });
+  return (
+    <details className="panel">
+      <summary>{t('rights.title')}</summary>
+      <p className="muted">{t('rights.lead')}</p>
+      <div className="split wrap">
+        {Object.entries(PRESETS).map(([k, v]) => <button key={k} disabled={busy} onClick={() => save(v)}>{t(`rights.preset.${k}`)}</button>)}
+      </div>
+      {RIGHTS.map((r) => (
+        <label key={r} className="check">
+          <input type="checkbox" checked={rights.includes(r)} disabled={busy} onChange={(e) => save(e.target.checked ? [...rights, r] : rights.filter((x) => x !== r))} />
+          {t(`rights.${r}`)}
+        </label>
+      ))}
+      {saved && <p role="status">{t('rights.saved')}</p>}
+      <Problem text={error} />
+    </details>
   );
 }
 

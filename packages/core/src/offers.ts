@@ -1,5 +1,6 @@
 import { Prisma, type OfferGrade, type OfferStatus, type PrismaClient, type Shop, type StockReason, type Tx } from '@kb/db';
 import { audit } from './audit.ts';
+import { hasRight, myShop } from './team.ts';
 import { type BookInput, bookInclude, createBook, findTwin, updateBook } from './books.ts';
 import { AppError, notFound } from './errors.ts';
 import { requireOwnImages } from './images.ts';
@@ -37,10 +38,11 @@ export function parseQuantity(text: string): number {
 }
 
 /** Kitob bilan ishlash huquqi: do'kon egasi yoki menejeri. Begona odamga do'kon bo'limi yo'qdek ko'rinadi. */
+/** Kitob va qoldiq bilan ishlash: egasi, menejer yoki egasi ruxsat bergan sotuvchi. */
 export async function requireShop(db: Tx, userId: string): Promise<Shop> {
-  const member = await db.shopMember.findFirst({ where: { userId, role: { in: ['OWNER', 'MANAGER'] } }, include: { shop: true } });
-  if (!member) throw notFound();
-  return member.shop;
+  const mine = await myShop(db, userId);
+  if (!mine || (mine.role === 'CLERK' && !hasRight(mine, 'clerkCatalog'))) throw notFound();
+  return mine.shop;
 }
 async function writableShop(db: Tx, userId: string): Promise<Shop> {
   const shop = await requireShop(db, userId);

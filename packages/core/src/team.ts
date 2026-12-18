@@ -26,6 +26,28 @@ export async function myShop(db: Tx, userId: string): Promise<MyShop | null> {
   return member && { shop: member.shop, role: member.role };
 }
 
+/** Egasi xodimga beradigan qo'shimcha huquqlar. Har biri faqat o'z roliga ta'sir qiladi. */
+export const STAFF_RIGHTS = ['managerReports', 'managerPromos', 'clerkCatalog'] as const;
+export type StaffRight = (typeof STAFF_RIGHTS)[number];
+const RIGHT_ROLE: Record<StaffRight, ShopMemberRole> = { managerReports: 'MANAGER', managerPromos: 'MANAGER', clerkCatalog: 'CLERK' };
+export const hasRight = (mine: MyShop, right: StaffRight) => mine.role === 'OWNER' || (mine.role === RIGHT_ROLE[right] && mine.shop.staffRights.includes(right));
+
+/** Egasi yoki shu huquq berilgan xodim. Aks holda bo'lim yo'qdek 404. */
+export async function shopWithRight(db: Tx, userId: string, right: StaffRight): Promise<Shop> {
+  const mine = await myShop(db, userId);
+  if (!mine || !hasRight(mine, right)) throw notFound();
+  return mine.shop;
+}
+
+export async function setStaffRights(db: PrismaClient, userId: string, rights: readonly string[]): Promise<void> {
+  const next = STAFF_RIGHTS.filter((r) => rights.includes(r));
+  await db.$transaction(async (tx) => {
+    const shop = await ownerShop(tx, userId);
+    await tx.shop.update({ where: { id: shop.id }, data: { staffRights: next } });
+    await audit(tx, { actorId: userId, action: 'team.rights', entity: 'shop', entityId: shop.id, before: { rights: shop.staffRights }, after: { rights: next } });
+  });
+}
+
 async function ownerShop(db: Tx, userId: string): Promise<Shop> {
   const shop = await db.shop.findUnique({ where: { ownerId: userId } });
   if (!shop || shop.status !== 'APPROVED') throw notFound();
@@ -69,7 +91,7 @@ export async function listTeam(db: Tx, userId: string) {
     db.shopMember.findMany({ where: { shopId: shop.id }, include: { user: { select: { id: true, firstName: true, lastName: true, username: true } } }, orderBy: { role: 'asc' } }),
     db.shopInvite.count({ where: { shopId: shop.id, usedAt: null, expiresAt: { gt: new Date() } } }),
   ]);
-  return { members: members.map((m) => ({ ...m.user, role: m.role, me: m.userId === userId })), invites };
+  return { members: members.map((m) => ({ ...m.user, role: m.role, me: m.userId === userId })), invites, rights: shop.staffRights };
 }
 
 export async function setMemberRole(db: PrismaClient, userId: string, memberId: string, role: TeamRole): Promise<void> {

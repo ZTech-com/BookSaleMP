@@ -23,10 +23,14 @@ const ALLOWED: Record<MemberRole, ReadonlySet<string> | null> = {
   CLERK: new Set(['orders', 'order', 'sale', '']),
 };
 
-export default function Seller({ shop, role, trade, path: [page, id], go, back }: { shop: OwnShop; role: MemberRole; trade: boolean; path: string[]; go: Go; back(): void }) {
+/** Egasi bergan qo'shimcha huquqlar sahifalarni ochadi. Server baribir o'zi tekshiradi. */
+const EXTRA: Record<string, string[]> = { managerReports: ['report', 'customers'], managerPromos: ['promos'], clerkCatalog: ['add', 'import', 'offer', 'fix'] };
+
+export default function Seller({ shop, role, rights, trade, path: [page, id], go, back }: { shop: OwnShop; role: MemberRole; rights: string[]; trade: boolean; path: string[]; go: Go; back(): void }) {
   const allowed = ALLOWED[role];
-  if (allowed && !allowed.has(page ?? '')) return <p className="empty">{t('team.noAccess')}</p>;
-  if (role === 'CLERK' && !page) return <ClerkHome shop={shop} trade={trade} go={go} />;
+  const extra = rights.flatMap((r) => EXTRA[r] ?? []);
+  if (allowed && !allowed.has(page ?? '') && !extra.includes(page ?? '')) return <p className="empty">{t('team.noAccess')}</p>;
+  if (role === 'CLERK' && !page) return <ClerkHome shop={shop} trade={trade} catalog={extra.includes('add')} go={go} />;
   switch (page) {
     case 'team': case 'api': case 'branches': return <Expand page={page} />;
     case 'add': return <Add live={shop.status === 'APPROVED'} go={go} />;
@@ -40,11 +44,11 @@ export default function Seller({ shop, role, trade, path: [page, id], go, back }
     case 'promos': case 'channel': case 'quotes': case 'report': return <Growth page={page} />;
     case 'fix': return <Fix id={id!} back={back} />;
     case 'customers': return <Customers />;
-    default: return <Offers shop={shop} owner={role === 'OWNER'} trade={trade} go={go} />;
+    default: return <Offers shop={shop} owner={role === 'OWNER'} extra={extra} trade={trade} go={go} />;
   }
 }
 
-function ClerkHome({ shop, trade, go }: { shop: OwnShop; trade: boolean; go: Go }) {
+function ClerkHome({ shop, trade, catalog, go }: { shop: OwnShop; trade: boolean; catalog: boolean; go: Go }) {
   return (
     <>
       <h1>{shop.name}</h1>
@@ -52,12 +56,14 @@ function ClerkHome({ shop, trade, go }: { shop: OwnShop; trade: boolean; go: Go 
       <div className="actions">
         {trade && <button className="primary" onClick={() => go('seller/orders')}>{t('app.orders')}</button>}
         <button onClick={() => go('seller/sale')}>{t('seller.sale')}</button>
+        {catalog && <button onClick={() => go('seller/add')}>{t('seller.add')}</button>}
       </div>
     </>
   );
 }
 
-function Offers({ shop, owner, trade, go }: { shop: OwnShop; owner: boolean; trade: boolean; go: Go }) {
+function Offers({ shop, owner, extra, trade, go }: { shop: OwnShop; owner: boolean; extra: string[]; trade: boolean; go: Go }) {
+  const may = (page: string) => owner || extra.includes(page);
   const [f, setF] = useRemembered('offers', { q: '', filter: 'all' as OfferFilter, page: 0 });
   const [fresh, setFresh] = useState<Record<string, ShopOffer>>({});
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -85,12 +91,12 @@ function Offers({ shop, owner, trade, go }: { shop: OwnShop; owner: boolean; tra
             {shop.status === 'APPROVED' && <>
               {trade && <button onClick={() => go('seller/requests')}>{t('app.requests')}</button>}
               {trade && owner && <button onClick={() => go('seller/money')}>{t('app.money')}</button>}
-              {trade && owner && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
-              {trade && owner && <button onClick={() => go('seller/promos')}>{t('app.promos')}</button>}
+              {trade && may('report') && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
+              {trade && may('promos') && <button onClick={() => go('seller/promos')}>{t('app.promos')}</button>}
               <button onClick={() => go('seller/channel')}>{t('app.channel')}</button>
               {trade && <button onClick={() => go('seller/quotes')}>{t('app.quotes')}</button>}
               <button onClick={() => go('seller/branches')}>{t('branch.manage')}</button>
-              {trade && owner && <button onClick={() => go('seller/customers')}>{t('ws.customers')}</button>}
+              {trade && may('customers') && <button onClick={() => go('seller/customers')}>{t('ws.customers')}</button>}
               {owner && <button onClick={() => go('seller/team')}>{t('team.manage')}</button>}
               {owner && <button onClick={() => go('seller/api')}>{t('api.manage')}</button>}
             </>}

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@kb/db';
 import { AppError, notFound } from './errors.ts';
+import { audible } from './workspace.ts';
 import { shopStaff } from './orders.ts';
 import { enqueue } from './outbox.ts';
 
@@ -59,7 +60,7 @@ export async function stockDigest(db: PrismaClient, now = new Date()): Promise<v
     if (!low.length && !weekly) continue;
     await db.$transaction(async (tx) => {
       await tx.heartbeat.upsert({ where: { name }, create: { name, at: now }, update: { at: now } });
-      const staff = await shopStaff(tx, shop.id);
+      const staff = await audible(tx, await shopStaff(tx, shop.id), 'stock');
       if (low.length) {
         await enqueue(tx, staff, {
           key: 'notify.lowStock', params: { count: low.length, list: low.slice(0, 20).map((o) => `• ${o.book.title}: ${o.quantity}`).join('\n') }, buttons: [{ key: 'notify.openStock', data: 's:bks:all:0' }],

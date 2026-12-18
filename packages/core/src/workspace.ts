@@ -4,7 +4,7 @@ import { Prisma, type Tx } from '@kb/db';
 import { notFound } from './errors.ts';
 import { startOfToday } from './format.ts';
 import { getSettings, tradeIsOpen } from './settings.ts';
-import { myShop } from './team.ts';
+import { hasRight, myShop } from './team.ts';
 
 const DAY = 86_400_000;
 const { sql } = Prisma;
@@ -43,14 +43,15 @@ export async function shopToday(db: Tx, userId: string, now = new Date()) {
     ...(trade && role === 'OWNER' ? [{ key: 'payment' as const, done: payment > 0 }] : []),
   ];
   return {
-    role, orders: sum!.orders, revenue: role === 'OWNER' ? Number(sum!.revenue) : null, waiting, soldOut, lastOne, stale, offers, steps,
+    role, orders: sum!.orders, revenue: hasRight({ shop, role }, 'managerReports') ? Number(sum!.revenue) : null, waiting, soldOut, lastOne, stale, offers, steps,
   };
 }
 
 /** Do'kondan xarid qilganlar: eng ko'p xarid qilgan birinchi. Faqat egasi ko'radi. */
 export async function shopCustomers(db: Tx, userId: string, page: number, size: number) {
-  const { shop, role } = await managedShop(db, userId);
-  if (role !== 'OWNER') throw notFound();
+  const mine = await managedShop(db, userId);
+  if (!hasRight(mine, 'managerReports')) throw notFound();
+  const { shop } = mine;
   const [rows, [count]] = await Promise.all([
     db.$queryRaw<{ userId: string; name: string; phone: string; orders: number; spent: bigint; last: Date }[]>`
       SELECT user_id AS "userId", (array_agg(name ORDER BY created_at DESC))[1] AS name, (array_agg(phone ORDER BY created_at DESC))[1] AS phone,
@@ -60,4 +61,20 @@ export async function shopCustomers(db: Tx, userId: string, page: number, size: 
     db.$queryRaw<{ total: number }[]>`SELECT count(DISTINCT user_id)::int AS total FROM orders WHERE shop_id = ${shop.id}::uuid AND ${counted}`,
   ]);
   return { total: count!.total, items: rows.map((r) => ({ id: r.userId, name: r.name, phone: r.phone, orders: r.orders, spent: Number(r.spent), last: r.last.toISOString() })) };
+}
+
+/** O'chirib qo'yish mumkin bo'lgan bildirishnomalar. Buyurtma, to'lov va nizo xabarlari o'chirilmaydi: ular ish uchun shart. */
+export const MUTE_KEYS = ['daily', 'stock'] as const;
+export type MuteKey = (typeof MUTE_KEYS)[number];
+
+export async function setMuted(db: Tx, userId: string, keys: readonly string[]): Promise<void> {
+  await db.user.update({ where: { id: userId }, data: { muted: MUTE_KEYS.filter((k) => keys.includes(k)) } });
+}
+
+/** Shu bildirishnomani o'chirmaganlar. */
+export async function audible(db: Tx, userIds: string[], key: MuteKey): Promise<string[]> {
+  if (!userIds.length) return [];
+  const muted = await db.user.findMany({ where: { id: { in: userIds }, muted: { has: key } }, select: { id: true } });
+  const off = new Set(muted.map((u) => u.id));
+  return userIds.filter((id) => !off.has(id));
 }

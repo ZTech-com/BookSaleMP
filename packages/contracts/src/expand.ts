@@ -19,6 +19,7 @@ export const SIGNAL_LIST = ['selfOrder', 'selfReview', 'manyCancels', 'sharedPho
 export const team = z.object({
   members: z.array(z.object({ id, firstName: z.string(), lastName: z.string().nullable(), username: z.string().nullable(), role: memberRole, me: z.boolean() })),
   invites: z.number(),
+  rights: z.array(z.string()),
 });
 export const teamInviteBody = z.object({ role: teamRole });
 export const teamInviteReply = z.object({ link: z.string() });

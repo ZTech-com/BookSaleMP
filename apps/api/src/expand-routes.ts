@@ -5,7 +5,7 @@ import * as c from '@kb/contracts';
 import {
   adminExport, aiDraft, aiPick, aiReady, aiStats, type ApiCaller, apiCaller, apiOffers, apiOrders, apiPatchOffer, AppError, blockUser, createApiToken, createShopInvite,
   formatDate, getSettings, isBlocked, isForever, listApiTokens, listBranches, listSignals, listTeam, markSignal, moveStock, notFound, offerStock, quickSale, removeBranch, removeMember,
-  requireShop, revokeApiToken, saveBranch, searchUsers, setBranchStock, setMemberRole, setRequestMode, shopCustomers, shopMetrics, shopToday, unblockUser, userDetails,
+  requireShop, revokeApiToken, saveBranch, searchUsers, setBranchStock, setMemberRole, setRequestMode, setStaffRights, shopCustomers, shopMetrics, shopToday, unblockUser, userDetails,
 } from '@kb/core';
 import type { User } from '@kb/db';
 import type { LangCode } from '@kb/i18n';
@@ -34,6 +34,10 @@ export function registerExpand(plain: FastifyInstance, deps: Deps, bot: Bot<Ctx>
   app.get('/customers', { schema: { querystring: c.pageQuery, response: { 200: c.customerPage } } }, ({ access, query }) => shopCustomers(db, access.user.id, query.page, SIZE));
 
   // ---------- Jamoa ----------
+  app.put('/team-rights', { schema: { body: c.staffRightsBody, ...ok } }, async ({ access, body }) => {
+    await setStaffRights(db, access.user.id, body.rights);
+    return done;
+  });
   app.get('/team', { schema: { response: { 200: c.team } } }, ({ access }) => listTeam(db, access.user.id));
   app.post('/team/invites', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { body: c.teamInviteBody, response: { 200: c.teamInviteReply } } }, async ({ access, body }) =>
     ({ link: `https://t.me/${botUsername}?start=team_${await createShopInvite(db, access.user.id, body.role)}` }));

@@ -137,10 +137,14 @@ function ShopPage({ id, me }: { id: string; me: Me }) {
           <p>{t(`status.${s.status}`)}</p>
           {(s.status === 'REJECTED' || s.status === 'SUSPENDED') && <p>{t('adm.reasonLabel')}: {s.statusNote ?? t(`reason.${s.statusCode}`)}</p>}
           {s.sameTaxId > 0 && <p className="alert">{plain(t('admin.duplicateTax', { count: s.sameTaxId }))}</p>}
+          {/* Biznes profili mavzular bo'yicha: kim, qayerda, qonuniy ma'lumot. */}
+          <h2>{t('shopAdm.sec.contact')}</h2>
+          <Facts rows={[[t('field.owner'), s.ownerUsername ? `${s.ownerName} @${s.ownerUsername}` : s.ownerName], [t('field.phone'), s.phone]]} />
+          <h2>{t('shopAdm.sec.place')}</h2>
+          <Facts rows={[[t('field.address'), `${t(`region.${s.region}`)}, ${s.address}`], [t('field.hours'), hours(s)]]} />
+          <h2>{t('shopAdm.sec.legal')}</h2>
           <Facts rows={[
-            [t('field.owner'), s.ownerUsername ? `${s.ownerName} @${s.ownerUsername}` : s.ownerName], [t('field.phone'), s.phone],
-            [t('field.taxId'), s.taxId], [t('field.address'), `${t(`region.${s.region}`)}, ${s.address}`], [t('field.hours'), hours(s)],
-            [t('field.submitted'), formatDateTime(s.submittedAt)],
+            [t('field.taxId'), s.taxId], [t('field.submitted'), formatDateTime(s.submittedAt)],
             ...(s.docExpiresOn ? [[t('field.docExpires'), s.docExpiresOn.split('-').reverse().join('.')] as [string, string]] : []),
           ]} />
           <button onClick={() => openLink(mapUrl(s))}>{t('shop.map')}</button>

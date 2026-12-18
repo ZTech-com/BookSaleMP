@@ -2,6 +2,12 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Xodimlar huquqlari: egasi "Jamoa" sahifasida menejerga hisobot/xaridorlar va aksiyalarni, sotuvchiga kitob qo'shish va narx/sonni o'zgartirishni ochadi. Tayyor to'plamlar: Qat'iy, Ishonchli menejer, Kichik do'kon. Server har so'rovda tekshiradi; pul va jamoa faqat egasida. Migratsiya `20270101090000_staff_rights` (faqat ustun qo'shadi).
+- Bildirishnomalar: do'kon xodimi profilda kechki yakun va tugayotgan kitob xabarini o'chira oladi. Buyurtma, to'lov va nizo xabarlari o'chmaydi.
+- Xaridorga pastki panel (Bosh, Sevimli, Savat + son, Buyurtma, Profil) va SVG ikonkalar. Bosh sahifadagi takror tugmalar panelga o'tdi.
+- Superadmin do'kon sahifasida biznes profili bo'limlarga ajratildi: Egasi va aloqa, Manzil va ish vaqti, Qonuniy ma'lumot.
+- `DESIGN.md`: tokenlar, shrift, o'lcham, komponentlar, ikonkalar, holatlar.
+- Tuzatildi: React'da bir xil `key` sabab eski sahifa nusxasi ekranda qolib, qidiruvga yozib bo'lmasligi mumkin edi.
 - Do'kon egasining bosh sahifasi (D bosqich): "Bugun" kartasi (buyurtmalar, summa faqat egaga, javob kutayotganlar, tugagan va 1 dona qolgan kitoblar, sonini tasdiqlash kerak bo'lganlar), "Do'konni ishga tushirish" qadamlari (progress bilan), Xaridorlar ro'yxati (faqat egasi). `GET /api/workspace`, `GET /api/customers`.
 - Bot menyusi (F bosqich): "/" buyruqlari (/start, /buy, /sell, /orders, /cart, /lang, /help) o'zbek va rus tilida; chatdagi "📚 Ilova" tugmasi foydalanuvchining bo'limini (xaridor, sotuvchi, boshqaruv) ochadi; Mini App `startapp` havolasi bilan kerakli bo'limda ochiladi (masalan `startapp=seller_orders`).
 - Superadmin markazi (C bosqich, 1-qism):
