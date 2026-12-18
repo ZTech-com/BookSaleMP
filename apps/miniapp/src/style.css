@@ -14,6 +14,8 @@ body {
 }
 header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; font-size: 18px; }
 header img { border-radius: 8px; object-fit: cover; }
+header .corner { margin-left: auto; min-height: 44px; padding: 6px 12px; font-size: 14px; color: var(--muted); background: none; }
+header .corner[aria-current] { color: var(--brand); border-color: var(--brand); }
 main { display: grid; gap: 14px; padding: 14px 16px 32px; max-width: 720px; margin: 0 auto; }
 main > * { min-width: 0; }
 h1 { font-size: 22px; line-height: 1.25; text-wrap: balance; }

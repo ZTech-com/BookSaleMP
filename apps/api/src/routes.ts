@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as c from '@kb/contracts';
 import {
-  type Access, approveShop, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
+  type Access, adminLogin, adminLogout, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
   listOffers, listPublicShops, listShops, listStaff, loadAccess, myShop, notFound, publicShop, publishOffer, readStored, rejectShop,
   requirePermission, resumeShop, saveText, searchTexts, sessionUser, setLanguage, shopCertificate, shopDetails,
   suspendShop, tradeIsOpen, upsertUser, verifyInitData, AppError,
@@ -40,9 +40,11 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
   async function authenticate(req: FastifyRequest) {
     const token = /^Bearer ([\w-]{20,100})$/.exec(req.headers.authorization ?? '')?.[1];
     if (!token) throw new AppError('err.session', {}, 401);
-    req.access = await loadAccess(db, await sessionUser(db, token));
-    if (!req.access.isStaff && (await getSettings(db)).maintenance) throw new AppError('err.server', {}, 503);
-    const blocked = req.access.isStaff ? null : blockedError(req.access.user);
+    const raw = await loadAccess(db, await sessionUser(db, token));
+    // Boshqaruv logini kiritilmagan xodim API da oddiy foydalanuvchi: /api/admin manzillari unga yo'qdek.
+    req.access = gateStaff(raw, Boolean(config.ADMIN_LOGIN_HASH));
+    if (!raw.isStaff && (await getSettings(db)).maintenance) throw new AppError('err.server', {}, 503);
+    const blocked = raw.isStaff ? null : blockedError(req.access.user);
     if (blocked) throw blocked;
   }
 
@@ -71,9 +73,22 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
       const [brand, mine, ai] = await Promise.all([getSettings(db), myShop(db, user.id), aiVisible(deps)]);
       const visible = Object.entries(texts.all(lang)).filter(([key]) => access.isStaff || !isStaffKey(key));
       return {
-        name: user.firstName, lang, isStaff: access.isStaff, isSuperadmin: access.isSuperadmin, permissions: [...access.permissions],
+        name: user.firstName, lang, isStaff: access.isStaff, adminGate: Boolean(config.ADMIN_LOGIN_HASH), isSuperadmin: access.isSuperadmin, permissions: [...access.permissions],
         brand, botUsername, shop: mine && toOwnShop(mine.shop), role: mine?.role ?? null, ai, trade: tradeIsOpen(brand), texts: Object.fromEntries(visible),
       };
+    });
+    app.post('/api/me/admin-login', {
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { body: c.adminLoginBody, response: { 200: c.ok } },
+    }, async ({ access, body }) => {
+      if (!config.ADMIN_LOGIN_HASH) throw notFound();
+      const outcome = await adminLogin(db, access.user.id, body.login, config.ADMIN_LOGIN_HASH);
+      if (outcome.result === 'wrong') throw new AppError('err.loginWrong', { left: outcome.left }, 400);
+      if (outcome.result === 'locked') throw new AppError('err.loginLocked', { minutes: outcome.minutes }, 429);
+      return done;
+    });
+    app.post('/api/me/admin-logout', { schema: { response: { 200: c.ok } } }, async ({ access }) => {
+      await adminLogout(db, access.user.id);
+      return done;
     });
     app.post('/api/me/language', { schema: { body: c.langBody, response: { 200: c.ok } } }, async ({ access, body }) => {
       await setLanguage(db, access.user.id, body.lang);

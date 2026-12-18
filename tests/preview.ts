@@ -21,6 +21,8 @@ const db = createDb(url);
 const config = loadConfig({
   NODE_ENV: 'test', DATABASE_URL: url, BOT_TOKEN: token, SUPERADMIN_TELEGRAM_ID: '1000', UPLOAD_DIR: path.join(os.tmpdir(), `kitobbor-preview-files-${process.pid}`),
   ENCRYPTION_KEY: randomBytes(32).toString('base64'), PORT: '3199', PUBLIC_URL: 'https://namuna.test',
+  // e2e boshqaruv loginini ham sinaydi. Oddiy ko'rishda login so'ralmaydi.
+  ADMIN_LOGIN_HASH: process.env.ADMIN_LOGIN_HASH ?? '',
 });
 const names = ['Ziyo kitoblari', 'Samarqand kitob olami', 'Bolalar uchun eng yaxshi kitoblar do‘koni', 'Asaxiy burchagi'];
 for (const [i, name] of names.entries()) {

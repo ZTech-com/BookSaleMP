@@ -2,6 +2,13 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Boshqaruvga login bilan kirish. 1-oyna: til. 2-oyna: "Kitob olaman", "Kitob sotaman", pastda kichik "🔐 Superadmin" (chatda til tugmasi yonida, ilovada yuqori o'ng burchakda). Bosilsa login so'raladi.
+- Login faqat xodim akkauntini ochadi. Begona odam to'g'ri loginni bilsa ham "noto'g'ri" javobini oladi. Login kiritilmaguncha bot va API xodimni oddiy foydalanuvchi deb ko'radi: `/api/admin` manzillari 404.
+- Chatda login yozilgan xabar darhol o'chiriladi. 5 marta xato: 15 daqiqa qulf va superadminga xabar. Har urinish jurnalda. Login 12 soat amal qiladi, "Boshqaruvdan chiqish" tugmasi bor.
+- `.env` da loginning o'zi emas, scrypt xeshi turadi (`ADMIN_LOGIN_HASH`). O'rnatish va almashtirish: `node scripts/set-admin-login.ts`. Bo'sh qolsa, login so'ralmaydi.
+- Migratsiya `20261228090000_admin_login` `users` ga uchta ustun qo'shadi.
+- Test: 6 ta yangi test (`tests/admin-login.test.ts`), e2e ga 1 qadam.
+
 - ISBN tashqi bazadan: umumiy bazada yo'q ISBN skanerlansa yoki yozilsa, nom, muallif, nashriyot, yil va bet soni Open Library dan, topilmasa Google Books dan olinadi. Chatda ma'lumot ko'rsatiladi va "To'g'ri, davom etish" yoki "Qo'lda kiritish" tanlanadi. Ilovada forma oldindan to'ladi. Til, bo'lim, rasm va narxni sotuvchi o'zi tanlaydi, karta odatdagidek moderatorga boradi.
 - Hech narsa o'ylab topilmaydi: manba bermagan maydon bo'sh qoladi. Google natijasi ISBN aynan mos kelsagina olinadi.
 - Natija `isbn_metadata` jadvalida keshlanadi: topilgani 90 kun, topilmagani 7 kun. Manba javob bermasa, keshga yozilmaydi va karta qo'lda ochiladi.

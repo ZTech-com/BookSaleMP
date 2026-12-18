@@ -3,6 +3,7 @@ import { aiReady, daysKey, formatDate, formatHours, getSettings, listPublicShops
 import type { Shop } from '@kb/db';
 import { langOrder } from '@kb/i18n';
 import { adminHome } from './admin.ts';
+import { askLogin, loginRequired } from './login.ts';
 import { type Ctx, html, t } from './context.ts';
 import { sellerHome } from './seller.ts';
 import { appButton, backHome, btn, link, mapUrl, pager, render } from './ui.ts';
@@ -18,8 +19,8 @@ export async function chooseSection(ctx: Ctx) {
   await render(ctx, html(ctx, 'section.choose', { brand: ctx.brand }), [
     [btn(t(ctx, 'section.buyer'), 'sec:buyer')],
     [btn(t(ctx, 'section.seller'), 'sec:seller')],
-    [ctx.access.isStaff && btn(t(ctx, 'section.admin'), 'sec:admin')],
-    [btn(t(ctx, 'btn.lang'), 'lang')],
+    // Boshqaruv kichik tugma bo'lib burchakda. Login yoqiq bo'lsa hammaga ko'rinadi, lekin kirish faqat xodimga ochiladi.
+    [btn(t(ctx, 'btn.lang'), 'lang'), (ctx.access.isStaff || loginRequired(ctx)) && btn(t(ctx, 'login.button'), 'sec:admin')],
   ]);
 }
 
@@ -33,6 +34,7 @@ export async function home(ctx: Ctx) {
 }
 
 export async function openSection(ctx: Ctx, section: string) {
+  if (section === 'admin' && !ctx.access.isStaff && loginRequired(ctx)) return askLogin(ctx);
   if (section !== 'buyer' && section !== 'seller' && !(section === 'admin' && ctx.access.isStaff)) throw notFound();
   await setSection(ctx.deps.db, ctx.access.user.id, section);
   ctx.access.user.lastSection = section;

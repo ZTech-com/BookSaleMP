@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { base32Decode, totpAt, totpStep } from '@kb/core';
+import { base32Decode, hashAdminLogin, totpAt, totpStep } from '@kb/core';
 import { barcodePhoto } from './harness-files.ts';
 
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium']
@@ -23,7 +23,10 @@ async function until<T>(what: string, check: () => T | undefined | false | Promi
   throw new Error(`Kutilgan narsa chiqmadi: ${what}`);
 }
 
-const server = spawn(process.execPath, [path.join(import.meta.dirname, 'preview.ts')], { stdio: ['ignore', 'pipe', 'inherit', 'ipc'] });
+const ADMIN_LOGIN = 'Sinov-Login-2026';
+const server = spawn(process.execPath, [path.join(import.meta.dirname, 'preview.ts')], {
+  stdio: ['ignore', 'pipe', 'inherit', 'ipc'], env: { ...process.env, ADMIN_LOGIN_HASH: hashAdminLogin(ADMIN_LOGIN) },
+});
 let output = '';
 server.stdout!.on('data', (d) => (output += d));
 const base = await until('preview', () => /http:\/\/127\S+/.exec(output)?.[0], 60_000);
@@ -227,6 +230,22 @@ try {
     await attach('input[type=file]', path.join(import.meta.dirname, '../apps/api/assets/namuna.xlsx'));
     await sees('To‘g‘ri qatorlarni kiritish (2)');
     await look('9-import');
+  });
+  await step('boshqaruv: burchakdagi Superadmin login so‘raydi, noto‘g‘risi rad etiladi, to‘g‘risi bilan kiradi', async () => {
+    await open('buyer');
+    await sees('Kitob olaman');
+    if (await run("[...document.querySelectorAll('nav.sections button')].some((b) => b.innerText.includes('Boshqaruv'))")) throw new Error('Boshqaruv bo‘lim qatorida turibdi');
+    await click('Superadmin');
+    await sees('Boshqaruvga kirish');
+    await look('9b-login');
+    await type('input[type=password]', 'notogri');
+    await click('Kirish');
+    await refused('Login noto‘g‘ri');
+    await open('admin');
+    await sees('Boshqaruvga kirish');
+    await type('input[type=password]', ADMIN_LOGIN);
+    await click('Kirish');
+    await sees('Katalogdagi kitoblar');
   });
   await step('boshqaruv: yangi kitoblar birdan tasdiqlanadi, karta, birlashtirish, bo‘limlar', async () => {
     await open('admin');

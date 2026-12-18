@@ -1,6 +1,6 @@
 import { Bot, type BotConfig } from 'grammy';
 import {
-  acceptInvite, acceptReferral, acceptShopInvite, formatDate, isBlocked, isForever, myShop, connectChannel, enqueue, activeForm, APPLICATION_FORM, AppError, getDraft, getSettings, loadAccess, loseChannel, openPost, openSource, pauseForms, readTarget, rememberSource, roleKey, setForm, setLanguage, setSection, upsertUser,
+  acceptInvite, acceptReferral, acceptShopInvite, formatDate, isBlocked, isForever, myShop, connectChannel, enqueue, activeForm, APPLICATION_FORM, AppError, gateStaff, getDraft, getSettings, loadAccess, loseChannel, openPost, openSource, pauseForms, readTarget, rememberSource, roleKey, setForm, setLanguage, setSection, upsertUser,
 } from '@kb/core';
 import { langOrder, LANGS, type LangCode, type TextKey } from '@kb/i18n';
 import { adminCallback, adminInput, dropNote } from './admin.ts';
@@ -12,6 +12,7 @@ import { buyerShop, buyerShops, chooseLanguage, chooseSection, home, openSection
 import { openOrderLink, TRADE_FORMS, tradeCallback, tradeInput } from './orders.ts';
 import { prompt, sellerCallback, sellerInput } from './seller.ts';
 import { removeReplyKeyboard } from './ui.ts';
+import { freshAccess, loginInput, logout } from './login.ts';
 
 /** Ariza savollariga javob beradigan tugmalar: ular bosilganda ariza to'xtamaydi. */
 const APPLICATION_ACTIONS = new Set(['apply', 'edit', 'reg', 'hrs', 'days', 'submit']);
@@ -55,18 +56,19 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
     try {
       await texts.load();
       const user = await upsertUser(db, ctx.from!, config.SUPERADMIN_TELEGRAM_ID);
-      ctx.access = await loadAccess(db, user.id);
+      const raw = await loadAccess(db, user.id);
+      ctx.access = gateStaff(raw, Boolean(config.ADMIN_LOGIN_HASH));
       ctx.lang = user.language ?? ctx.lang;
       const settings = await getSettings(db);
       ctx.brand = settings.brandName;
       if (excess) ctx.toast = { text: t(ctx, 'err.tooMany'), alert: true };
-      else if (isBlocked(user) && !ctx.access.isStaff) {
+      else if (isBlocked(user) && !raw.isStaff) {
         // Bloklangan odam sababini va muddatini ko'radi, boshqa hech narsa ishlamaydi.
         const reason = user.blockReason ?? '—';
         const text = isForever(user.blockedUntil!) ? html(ctx, 'err.blockedForever', { reason }) : html(ctx, 'err.blocked', { reason, date: formatDate(user.blockedUntil!) });
         if (ctx.callbackQuery) ctx.toast = { text: text.replace(/<[^>]+>/g, ''), alert: true };
         else await ctx.reply(text, { parse_mode: 'HTML' });
-      } else if (settings.maintenance && !ctx.access.isStaff) {
+      } else if (settings.maintenance && !raw.isStaff) {
         if (ctx.callbackQuery) ctx.toast = { text: t(ctx, 'maintenance'), alert: true };
         else await ctx.reply(html(ctx, 'maintenance'), { parse_mode: 'HTML' });
       } else await next();
@@ -166,7 +168,7 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
       await openSection(ctx, 'seller');
     } else if (kind === 'inv') {
       const role = await acceptInvite(db, ctx.access, value);
-      ctx.access = await loadAccess(db, user.id);
+      ctx.access = await freshAccess(ctx);
       await ctx.reply(html(ctx, 'staff.joined', { role: t(ctx, roleKey(role)) }), { parse_mode: 'HTML' });
       await openSection(ctx, 'admin');
     } else if (kind === 'order') {
@@ -205,12 +207,14 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
     if (scope === 'b') return buyerCallback(ctx, a, b, c);
     if (scope === 'o') return tradeCallback(ctx, a, b, c);
     if (scope === 's') return sellerCallback(ctx, a, ctx.callbackQuery.data.slice(`s:${a}:`.length));
+    if (scope === 'a' && a === 'logout') return logout(ctx);
     if (scope === 'a') return adminCallback(ctx, a, b, c);
     throw new AppError('err.expiredButton');
   });
 
   inChat.on('message', async (ctx) => {
     if (!ctx.access.user.language) return chooseLanguage(ctx);
+    if (await loginInput(ctx)) return;
     if (ctx.access.isStaff && (await adminInput(ctx))) return;
     const userId = ctx.access.user.id;
     const form = await activeForm(db, userId);

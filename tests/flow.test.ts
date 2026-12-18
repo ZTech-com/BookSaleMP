@@ -30,7 +30,7 @@ async function admin() {
   const a = w.person(SUPERADMIN);
   await a.write('/start');
   await a.tap('O‘zbekcha');
-  await a.tap('Boshqaruv');
+  await a.tap('Superadmin');
   return a;
 }
 

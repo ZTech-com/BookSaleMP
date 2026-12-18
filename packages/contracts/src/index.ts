@@ -68,8 +68,11 @@ export const publicShop = z.object({
 const reasonFields = { status: shopStatus, statusCode: z.string().nullable(), statusNote: z.string().nullable() };
 export const ownShop = publicShop.extend({ ...reasonFields, phone: z.string(), taxId: z.string(), submittedAt: z.iso.datetime() });
 
+export const adminLoginBody = z.object({ login: z.string().min(1).max(200) });
 export const me = z.object({
-  name: z.string(), lang, isStaff: z.boolean(), isSuperadmin: z.boolean(), permissions: z.array(permission),
+  name: z.string(), lang, isStaff: z.boolean(),
+  /** Boshqaruvga kirishda login so'raladi. */
+  adminGate: z.boolean(), isSuperadmin: z.boolean(), permissions: z.array(permission),
   brand: settings.pick({ brandName: true, brandColor: true, brandLogo: true }), botUsername: z.string(), shop: ownShop.nullable(), trade: z.boolean(),
   /** Do'kondagi o'rni: egasi, menejer yoki sotuvchi. */
   role: memberRole.nullable(),

@@ -30,6 +30,8 @@ const schema = z
     ISBN_LOOKUP: z.enum(['on', 'off']).default('on'),
     /** Ixtiyoriy. Kalitsiz Google Books ning kunlik umumiy limiti tez tugaydi, unda faqat Open Library ishlaydi. */
     GOOGLE_BOOKS_API_KEY: z.string().regex(/^[\w-]*$/, "Google Cloud bergan kalit ko'rinishida bo'lsin").default(''),
+    /** Boshqaruvga kirish logini (scrypt xeshi). Bo'sh bo'lsa, login so'ralmaydi. O'rnatish: node scripts/set-admin-login.ts */
+    ADMIN_LOGIN_HASH: z.union([z.literal(''), z.string().regex(/^scrypt\$\d+\$[\w+/=]+\$[\w+/=]+$/, 'node scripts/set-admin-login.ts bilan yarating')]).default(''),
     HOST: z.string().default('127.0.0.1'),
     PORT: z.coerce.number().int().default(3100),
     LOG_LEVEL: z.string().default('info'),

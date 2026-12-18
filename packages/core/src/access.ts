@@ -19,6 +19,8 @@ export interface Access {
   isSuperadmin: boolean;
   isStaff: boolean;
   permissions: ReadonlySet<Permission>;
+  /** Xodim roli bor, lekin boshqaruv logini kiritilmagan (admin-login.ts). */
+  staffLocked?: boolean;
 }
 
 export async function loadAccess(db: Tx, userId: string): Promise<Access> {

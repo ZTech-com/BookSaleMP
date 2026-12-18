@@ -74,6 +74,14 @@ Yangi kalit kerak emas. Hammasi "Boshqaruv" da yoqiladi:
 
 Worker bitta nusxada ishlasin.
 
+## Boshqaruvga kirish logini
+
+Chatda va ilovada "🔐 Superadmin" tugmasi login so'raydi. Login faqat xodim akkauntini (superadmin yoki taklif qilingan xodim) ochadi.
+
+- O'rnatish yoki almashtirish: `node scripts/set-admin-login.ts`, login so'raladi, `.env` ga faqat xeshi yoziladi. Keyin botni qayta ishga tushiring.
+- O'chirish: `.env` dagi `ADMIN_LOGIN_HASH=` ni bo'shating.
+- Login unutilsa, yangisini shu buyruq bilan o'rnating: eski xesh almashadi.
+
 ## ISBN bo'yicha kitob ma'lumoti
 
 Odatda yoqiq, kalit kerak emas. Bazada yo'q ISBN uchun nom va muallif Open Library dan, topilmasa Google Books dan olinadi, sotuvchi tekshirib saqlaydi. Server bu ikki manzilga chiqa olsin: `openlibrary.org`, `www.googleapis.com`.

@@ -4,7 +4,7 @@ import type { Me, MemberRole, OwnShop } from '@kb/contracts';
 import { api, features, login, setTexts, t } from './api.ts';
 import { Buyer } from './catalog.tsx';
 import { hasBackButton, tg } from './telegram.ts';
-import { Problem } from './ui.tsx';
+import { Field, Problem } from './ui.tsx';
 import './style.css';
 
 const Admin = lazy(() => import('./admin.tsx'));
@@ -67,12 +67,18 @@ function App() {
   const go: Go = (next) => setStack((s) => [...s, next]);
   const open = (section: string) => setStack([section]);
   const [section, ...rest] = path.split('/');
-  const sections = ['buyer', 'seller', ...(me.isStaff ? ['admin'] : [])];
+  const sections = ['buyer', 'seller'];
+  const corner = me.isStaff || me.adminGate;
   return (
     <>
       <header>
         {me.brand.brandLogo && <img src={me.brand.brandLogo} alt="" width="32" height="32" />}
         <strong>{me.brand.brandName}</strong>
+        {corner && (
+          <button className="corner" aria-current={section === 'admin' || section === 'login' ? 'page' : undefined} onClick={() => open(me.isStaff ? 'admin' : 'login')}>
+            {t('login.button')}
+          </button>
+        )}
       </header>
       <nav className="sections">
         {sections.map((s) => (
@@ -82,7 +88,8 @@ function App() {
       <main key={path}>
         {stack.length > 1 && !hasBackButton && <button className="quiet" onClick={back}>{t('btn.back')}</button>}
         <Suspense fallback={<div className="skeleton"><i /><i /><i /></div>}>
-          {section === 'admin' && me.isStaff ? <Admin me={me} path={rest} go={go} back={back} refresh={start} />
+          {section === 'admin' && me.isStaff ? <><Admin me={me} path={rest} go={go} back={back} refresh={start} />{me.adminGate && rest.length === 0 && <Logout done={async () => { await start(); open('buyer'); }} />}</>
+            : section === 'login' || (section === 'admin' && me.adminGate) ? <AdminLogin done={async () => { await start(); open('admin'); }} />
             : section === 'seller' ? <Seller shop={me.shop} role={me.role} trade={me.trade} path={rest} go={go} back={back} />
             : <Buyer path={rest} me={me} go={go} />}
         </Suspense>
@@ -104,6 +111,40 @@ function Seller({ shop, role, trade, path, go, back }: { shop: OwnShop | null; r
     );
   }
   return <SellerShop shop={shop} role={role} trade={trade && shop.status === 'APPROVED'} path={path} go={go} back={back} />;
+}
+
+/** Boshqaruvga kirish. Server login va akkaunt rolini o'zi tekshiradi, ilova faqat natijani ko'rsatadi. */
+function AdminLogin({ done }: { done(): Promise<void> }) {
+  const [login, setLogin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api('/me/admin-login', 'POST', { login });
+      await done();
+    } catch (e) {
+      setError((e as Error).message);
+      setLogin('');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="panel" onSubmit={(e) => { e.preventDefault(); if (login.trim()) void submit(); }}>
+      <h1>{t('login.title')}</h1>
+      <Field label={t('login.field')}>
+        <input type="password" autoComplete="current-password" maxLength={200} value={login} onChange={(e) => setLogin(e.target.value)} autoFocus />
+      </Field>
+      <Problem text={error} />
+      <button className="primary" disabled={busy || !login.trim()}>{t('login.submit')}</button>
+    </form>
+  );
+}
+
+function Logout({ done }: { done(): Promise<void> }) {
+  return <button className="quiet" onClick={async () => { await api('/me/admin-logout', 'POST'); await done(); }}>{t('login.logout')}</button>;
 }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {

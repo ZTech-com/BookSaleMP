@@ -223,6 +223,11 @@ model User {
   /// Bloklangan odam botdan ham, ilovadan ham foydalana olmaydi. Muddatsiz blok uchun uzoq sana yoziladi.
   blockedUntil  DateTime? @map("blocked_until") @db.Timestamptz
   blockReason   String?   @map("block_reason")
+  /// Boshqaruv logini shu vaqtgacha amal qiladi.
+  adminUntil       DateTime? @map("admin_until") @db.Timestamptz
+  /// Ketma-ket noto'g'ri login urinishlari.
+  adminFailures    Int       @default(0) @map("admin_failures")
+  adminLockedUntil DateTime? @map("admin_locked_until") @db.Timestamptz
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 

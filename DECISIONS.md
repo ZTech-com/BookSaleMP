@@ -174,9 +174,21 @@ Ochiq: AI xarajati Anthropic hisobida taxminan ko'rinadi. Aniq summa Anthropic C
 | Biror manba javob bermasa, "topilmadi" keshlanmaydi | Google limiti tugagan kuni kitob 7 kunga "yo'q" bo'lib qolmasin |
 | Mahalliy EAN-13 (978/979 emas) tashqariga so'ralmaydi | U ISBN emas, xalqaro bazalarda bo'lmaydi |
 
+## Boshqaruv logini
+
+| Qaror | Sabab |
+|---|---|
+| Login Telegram ID dagi xodim rolining ustiga qo'shimcha. Rol bo'lmasa, login hech narsa ochmaydi | Login sizib chiqsa ham begona odam kira olmaydi |
+| Begonaga ham xodimga ham bir xil "noto'g'ri" javobi | Login to'g'ri ekani bilinmasin |
+| Bitta login hamma xodim uchun | Egasi so'radi. Har xodimga alohida login kerak bo'lsa, keyin qo'shiladi |
+| Kiritilmaguncha xodim huquqlari serverda o'chiq turadi (`gateStaff`) | Tugmani yashirish yetmaydi: to'g'ridan-to'g'ri manzilga ham kirib bo'lmasin |
+| Login .env da scrypt xeshi bo'lib turadi, kodda va GitHub da yo'q | Repo ochiq |
+| 12 soat, 5 xato, 15 daqiqa qulf | Mini App sessiyasi bilan bir xil. Taxmin qilib topishni sekinlashtiradi |
+| Texnik ish rejimi va blok tekshiruvida rol hisobga olinadi, login emas | Superadmin texnik ish paytida ham login kirita olsin |
+
 ## Keyingi migratsiyalar uchun ogohlantirish
 
-Migratsiya papkalari kelajak sanasi bilan nomlangan (oxirgisi `20261226090000`). Yangi migratsiya nomi shundan keyin kelsin, aks holda tartib buziladi.
+Migratsiya papkalari kelajak sanasi bilan nomlangan (oxirgisi `20261228090000`). Yangi migratsiya nomi shundan keyin kelsin, aks holda tartib buziladi.
 
 
 6-bosqichda qo'lda yozilgan: `shops_request_mode_check`, `offers_weight_check`, `shop_invites_role_check`, `ai_usage_numbers_check`.

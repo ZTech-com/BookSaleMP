@@ -141,6 +141,10 @@ Absent: `IMPLEMENTATION_PLAN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_DOCUMEN
 
 **Task 2: ISBN external metadata lookup. DONE 2026-12-18** (`CHANGELOG.md`, `TEST_REPORT.md`). When a scanned or typed ISBN is not in the catalog, query a configured provider, starting with Open Library, which needs no key. Prefill the new-card form for the seller to confirm. Cache the result, never auto-publish, and fall back to manual entry when the provider fails. Covered by unit tests with a mocked provider.
 
-**Next (needs the owner):** put a `BOT_TOKEN` in `.env`, run `BOSHLASH.cmd` (or `npm run dev`), then walk through `docs/TEKSHIRUV-1.md` and `-2.md` on a phone. Without an HTTPS `PUBLIC_URL` only the chat bot works (no Mini App, cart or checkout).
+**Task 3: admin login. DONE 2026-12-18.** Screen 1 is language, screen 2 is buyer/seller with a small "🔐 Superadmin" button. Login is checked on the server, works only for staff accounts, and only its hash is stored (`ADMIN_LOGIN_HASH`). See CHANGELOG and DECISIONS.
+
+**Bot status 2026-12-18:** @BOOKSALE_MP_BOT runs locally in polling mode. The Mini App is served through a temporary Cloudflare tunnel.
+
+**Next (needs the owner):** run `BOSHLASH.cmd` (or `npm run dev`), then walk through `docs/TEKSHIRUV-1.md` and `-2.md` on a phone. Without an HTTPS `PUBLIC_URL` only the chat bot works (no Mini App, cart or checkout).
 
 **Next code task (proposal):** store profile gaps: owner full name, city, logo/cover, description, pickup and delivery coverage.

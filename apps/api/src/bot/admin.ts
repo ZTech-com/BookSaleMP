@@ -2,13 +2,14 @@ import { InputFile } from 'grammy';
 import {
   type AppError, approveBooks, approveShop, authorNames, BLOCK_CODES, blockBook, blockKey, blockReason, bookDetails, categoryName, closeComplaints, complainedBooks,
   dashboard, formatSom, isBlockCode, listBooks, unblockBook, daysKey, documentForChat, formatDate, formatDateTime, formatHours, isRejectCode, listAudit, listShops,
-  loadAccess, notFound, reasonKey, reasonOf, regionKey, REJECT_CODES, rejectShop, requirePermission, resumeShop, shopCertificate,
+notFound, reasonKey, reasonOf, regionKey, REJECT_CODES, rejectShop, requirePermission, resumeShop, shopCertificate,
   shopDetails, suspendShop, AppError as Failure,
 } from '@kb/core';
 import type { Prisma } from '@kb/db';
 import { escapeHtml, type TextKey } from '@kb/i18n';
 import { bookFacts, conditionText } from './catalog.ts';
 import { type Ctx, html, t } from './context.ts';
+import { freshAccess, loginRequired } from './login.ts';
 import { appButton, backHome, btn, cut, link, mapUrl, pager, render, renderPhoto, type Row } from './ui.ts';
 
 const PAGE = 6;
@@ -29,6 +30,7 @@ export async function adminHome(ctx: Ctx) {
     [can.has('books.review') && btn(t(ctx, 'mod.books', { count: d.pendingBooks }), 'a:bks:0'), can.has('books.review') && btn(t(ctx, 'mod.complaints', { count: d.complaints }), 'a:cpl:0')],
     [appButton(ctx, 'admin')],
     [btn(t(ctx, 'btn.switch'), 'sw'), btn(t(ctx, 'btn.lang'), 'lang')],
+    [loginRequired(ctx) && btn(t(ctx, 'login.logout'), 'a:logout')],
   ]);
 }
 
@@ -184,7 +186,7 @@ export async function adminCallback(ctx: Ctx, action: string, id: string, extra:
       if (!(error instanceof Failure) || (error.key !== 'err.stateChanged' && error.key !== 'err.bookChanged')) throw error;
       ctx.toast = { text: t(ctx, error.key), alert: true };
     }
-    ctx.access = await loadAccess(db, ctx.access.user.id);
+    ctx.access = await freshAccess(ctx);
     await show(ctx, id);
   };
   switch (action) {
