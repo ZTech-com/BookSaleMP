@@ -73,7 +73,7 @@ _Filled in below once the run finished._
 
 ## 5. Critical problems and risks
 
-1. **No version control.** The folder is not a git repo, so there is no history or rollback and no way to review a diff. It also sits inside **OneDrive**, which syncs everything, `.env` included.
+1. ~~No version control~~ fixed: now in git and on GitHub. The folder still sits inside **OneDrive**, which syncs everything, `.env` included.
 2. **Secrets in a cloud-synced folder.** `.env` holds the real `BOT_TOKEN`, `ENCRYPTION_KEY`, `WEBHOOK_SECRET` and `POSTGRES_PASSWORD`. If `ENCRYPTION_KEY` is lost, stores' Click/Payme keys can't be decrypted. A separate offline backup is needed.
 3. **Migration timestamps are in the future** (`20261220…`, `20261222…`, `20261224…`; today is 2026-12-18). Any new migration must be named **after `20261224090000`**, or the ordering breaks.
 4. **Prisma does not see the hand-written SQL.** Triggers, partial unique indexes and CHECK constraints are listed in `DECISIONS.md` ("Keyingi migratsiyalar uchun ogohlantirish"). A generated migration could silently drop them, so every migration needs a manual SQL review.
