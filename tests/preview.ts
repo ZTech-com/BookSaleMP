@@ -128,7 +128,9 @@ async function seedGrowth() {
 }
 
 const bot = { botInfo: { username: 'preview_bot' }, api: { sendDocument: async () => ({}), sendMessage: async () => ({}), sendPhoto: async () => ({ photo: [] }) } } as unknown as Bot<Ctx>;
-const app = await buildServer({ db, config, texts: new Texts(db), storage: createStorage(config), log: console, download: async () => Buffer.alloc(0), ai: null }, bot);
+const app = await buildServer({ db, config, texts: new Texts(db), storage: createStorage(config), log: console, download: async () => Buffer.alloc(0), ai: null,
+  // Namuna: tarmoqsiz, faqat shu bitta ISBN tashqi manbada "topiladi".
+  isbn: async (code) => (code === '9780140449136' ? { title: 'Crime and Punishment', authors: ['Fyodor Dostoyevsky'], publisher: 'Penguin Classics', year: 2003, pages: 671, lang: 'en', source: 'openlibrary' } : null) }, bot);
 await app.listen({ port: config.PORT, host: '127.0.0.1' });
 
 const params = new URLSearchParams({ auth_date: String(Math.floor(Date.now() / 1000)), user: JSON.stringify({ id: 1000, first_name: 'Admin' }) });

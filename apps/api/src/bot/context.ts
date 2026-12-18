@@ -1,6 +1,6 @@
 import type { Context } from 'grammy';
 import type { FastifyBaseLogger } from 'fastify';
-import type { Access, AiModel, Config, Storage, Texts } from '@kb/core';
+import type { Access, AiModel, Config, IsbnSource, Storage, Texts } from '@kb/core';
 import type { PrismaClient } from '@kb/db';
 import type { LangCode, Params, TextKey } from '@kb/i18n';
 
@@ -14,6 +14,8 @@ export interface Deps {
   download: (filePath: string) => Promise<Buffer>;
   /** AI modeli. ANTHROPIC_API_KEY bo'lmasa, null: AI tugmalari ko'rinmaydi. Testda soxta model qo'yiladi. */
   ai: AiModel | null;
+  /** Noma'lum ISBN uchun tashqi manba. null: o'chiq. Testda soxta manba qo'yiladi. */
+  isbn: IsbnSource | null;
 }
 
 export type Ctx = Context & {

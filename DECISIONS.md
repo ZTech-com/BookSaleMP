@@ -162,7 +162,22 @@ Yurist bilan aniqlanadi:
 
 Ochiq: AI xarajati Anthropic hisobida taxminan ko'rinadi. Aniq summa Anthropic Console dagi hisobda.
 
+## ISBN tashqi manbasi
+
+| Qaror | Sabab |
+|---|---|
+| Open Library birinchi, Google Books ikkinchi. Ikkalasi ham kalitsiz | Open Library kalit va limitsiz, Google ba'zan qo'shimcha nashrlarni topadi |
+| Tashqi ma'lumot faqat formani to'ldiradi, sotuvchi tasdiqlaydi, karta moderatorga boradi | Spetsifikatsiya: ma'lumot o'ylab topilmasin, sotuvchi tekshirsin |
+| Til faqat manba aytsa to'ldiriladi, bo'lim va yozuv har doim so'raladi | Taxmin qilingan maydon xato bo'lishi mumkin |
+| Muqova rasmi tashqaridan olinmaydi | Rasm huquqi va sifati noma'lum. Sotuvchi o'z nusxasini suratga oladi |
+| Manbaga faqat ISBN raqami boradi | Shaxsiy ma'lumot chiqmaydi |
+| Biror manba javob bermasa, "topilmadi" keshlanmaydi | Google limiti tugagan kuni kitob 7 kunga "yo'q" bo'lib qolmasin |
+| Mahalliy EAN-13 (978/979 emas) tashqariga so'ralmaydi | U ISBN emas, xalqaro bazalarda bo'lmaydi |
+
 ## Keyingi migratsiyalar uchun ogohlantirish
+
+Migratsiya papkalari kelajak sanasi bilan nomlangan (oxirgisi `20261226090000`). Yangi migratsiya nomi shundan keyin kelsin, aks holda tartib buziladi.
+
 
 6-bosqichda qo'lda yozilgan: `shops_request_mode_check`, `offers_weight_check`, `shop_invites_role_check`, `ai_usage_numbers_check`.
 

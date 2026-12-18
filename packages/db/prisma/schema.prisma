@@ -1651,3 +1651,13 @@ model FraudSignal {
   @@index([seenAt, createdAt])
   @@map("fraud_signals")
 }
+
+/// Tashqi bazadan (Open Library, Google Books) olingan ISBN ma'lumoti keshi. data bo'sh: manbada topilmagan.
+model IsbnMetadata {
+  barcode   String   @id
+  data      Json?
+  source    String?
+  fetchedAt DateTime @map("fetched_at") @db.Timestamptz
+
+  @@map("isbn_metadata")
+}

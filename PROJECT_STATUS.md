@@ -1,6 +1,6 @@
 # PROJECT_STATUS — KitobBor (BookSell) audit
 
-Audit date: 2026-12-18 · Code version: `0.6.0` (package.json) · Auditor: Claude (read-only audit, no code changed)
+Audit date: 2026-12-18 · Code version: `0.6.0` (package.json) · Auditor: Claude. Updated the same day after Task 1 and the ISBN lookup (see §12)
 
 Status legend: **NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED · TESTED · VERIFIED**.
 "TESTED" here means covered by the automated suite that passed during this audit. **Nothing is VERIFIED**: no record exists that the manual phone checklists (`docs/TEKSHIRUV-1..6.md`) were run, and no real-store pilot has happened.
@@ -40,7 +40,7 @@ Monorepo: `apps/{api,miniapp,worker}`, `packages/{contracts,core,db,i18n}`, `tes
 | Store management | IMPLEMENTED (partial) | Hours, days, location, branches, team invites, channel, payment accounts, external API keys | **Missing:** logo, cover, description, explicit pickup/delivery-coverage settings per store |
 | Book catalog (shared) | TESTED | One `Book` per barcode (unique), independent `Offer` per shop; unique NEW offer per shop+book; merge, aliases, moderation queue | — |
 | Multi-store comparison | TESTED | Book card lists offers sorted by total incl. delivery; nearest-store computed on the phone | Pilot verification with real stores |
-| ISBN scanner | TESTED (partial) | Camera (`miniapp/scanner.tsx`), photo, typed code; ISBN-10→13, EAN-13 checksum (`core/barcode.ts`) | **Missing:** external metadata providers (spec Feature 2, step 7). Unknown barcode only goes to manual entry |
+| ISBN scanner | TESTED | Camera, photo, typed code; ISBN-10→13, checksum. **Unknown ISBN → Open Library, then Google Books** (`core/isbn-lookup.ts`): prefills the bot and Mini App forms, the seller confirms, results are cached, manual fallback | Google needs `GOOGLE_BOOKS_API_KEY` to be reliable. No cover import, by decision |
 | Inventory | TESTED | Append-only `stock_movements` with trigger-maintained totals, per-branch stock, reservation on order | — |
 | Search | TESTED | Latin/Cyrillic-agnostic, typo-tolerant (pg_trgm), ISBN/author/publisher, filters/sort in the Mini App, bench to 100k books | — |
 | Categories | TESTED | DB-managed `categories` (i18n JSON names), collections; superadmin-editable | Category list differs from the spec's 15 (data change only) |
@@ -65,8 +65,9 @@ Monorepo: `apps/{api,miniapp,worker}`, `packages/{contracts,core,db,i18n}`, `tes
 | Check | Result |
 |---|---|
 | `npm run typecheck` (server + Mini App) | **PASS** (exit 0) |
-| `vitest run` (8 suites, real PostgreSQL in a temp dir) | **PASS**: 8/8 files, 132/132 tests, 300 s |
-| `npm run e2e` (Chrome), `npm run bench` | Not run in this audit |
+| `vitest run` (real PostgreSQL in a temp dir) | **PASS**: 9/9 files, 140/140 tests (after the ISBN work) |
+| `npm run e2e` (Chrome, 360 px) | **PASS**: 19/19 steps. Details in `TEST_REPORT.md` |
+| `npm run bench` | Not run |
 
 ### 4a. Test results
 All 132 tests passed. The only noise is a `pg` deprecation warning (concurrent `client.query()`), which needs fixing before `pg@9`.
@@ -74,7 +75,7 @@ All 132 tests passed. The only noise is a `pg` deprecation warning (concurrent `
 ## 5. Critical problems and risks
 
 1. ~~No version control~~ fixed: now in git and on GitHub. The folder still sits inside **OneDrive**, which syncs everything, `.env` included.
-2. **Secrets in a cloud-synced folder.** `.env` holds the real `BOT_TOKEN`, `ENCRYPTION_KEY`, `WEBHOOK_SECRET` and `POSTGRES_PASSWORD`. If `ENCRYPTION_KEY` is lost, stores' Click/Payme keys can't be decrypted. A separate offline backup is needed.
+2. **`BOT_TOKEN` is empty in `.env`.** The bot cannot start until a token from @BotFather is added (correction: the first version of this report wrongly said it was filled in). **Secrets in a cloud-synced folder:** `.env` holds `ENCRYPTION_KEY`, `WEBHOOK_SECRET` and `POSTGRES_PASSWORD`. If `ENCRYPTION_KEY` is lost, stores' Click/Payme keys can't be decrypted. A separate offline backup is needed.
 3. **Migration timestamps are in the future** (`20261220…`, `20261222…`, `20261224…`; today is 2026-12-18). Any new migration must be named **after `20261224090000`**, or the ordering breaks.
 4. **Prisma does not see the hand-written SQL.** Triggers, partial unique indexes and CHECK constraints are listed in `DECISIONS.md` ("Keyingi migratsiyalar uchun ogohlantirish"). A generated migration could silently drop them, so every migration needs a manual SQL review.
 5. **No manual or pilot verification.** All six phone checklists have no recorded results. Payments have never run against a real Click/Payme sandbox (as far as the repo shows).
@@ -134,8 +135,12 @@ Absent: `IMPLEMENTATION_PLAN.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_DOCUMEN
 6. **Legal track (parallel, owner + lawyer):** answer the DECISIONS.md open questions. Then design the religious-literature workflow.
 7. **Hardening and launch:** security review, deploy to an Uzbekistan server, restore drill, user and seller guides.
 
-## 12. Exact next task (awaiting approval)
+## 12. Tasks
 
-**Task 1: version-control baseline. DONE 2026-12-18:** git initialised, `.env` confirmed ignored, secret scan clean, baseline pushed to `github.com/ZTech-com/BookSaleMP` (branch `main`, **public repo**). Remaining part of Task 1: run `npm run e2e` and record the results in `TEST_REPORT.md`.
+**Task 1: version-control baseline. DONE 2026-12-18:** git initialised, `.env` confirmed ignored, secret scan clean, baseline pushed to `github.com/ZTech-com/BookSaleMP` (branch `main`, **public repo**). e2e run and `TEST_REPORT.md` written: DONE.
 
-**First code task after that: ISBN external metadata lookup.** When a scanned or typed ISBN is not in the catalog, query a configured provider, starting with Open Library, which needs no key. Prefill the new-card form for the seller to confirm. Cache the result, never auto-publish, and fall back to manual entry when the provider fails. Covered by unit tests with a mocked provider.
+**Task 2: ISBN external metadata lookup. DONE 2026-12-18** (`CHANGELOG.md`, `TEST_REPORT.md`). When a scanned or typed ISBN is not in the catalog, query a configured provider, starting with Open Library, which needs no key. Prefill the new-card form for the seller to confirm. Cache the result, never auto-publish, and fall back to manual entry when the provider fails. Covered by unit tests with a mocked provider.
+
+**Next (needs the owner):** put a `BOT_TOKEN` in `.env`, run `BOSHLASH.cmd` (or `npm run dev`), then walk through `docs/TEKSHIRUV-1.md` and `-2.md` on a phone. Without an HTTPS `PUBLIC_URL` only the chat bot works (no Mini App, cart or checkout).
+
+**Next code task (proposal):** store profile gaps: owner full name, city, logo/cover, description, pickup and delivery coverage.

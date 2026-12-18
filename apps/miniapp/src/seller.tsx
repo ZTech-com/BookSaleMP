@@ -189,6 +189,11 @@ function Bulk({ count, picked, scope, done }: { count: number; picked: string[];
 
 type Pick = { book: BookRow; mine: Lookup['mine'] } | { create: BookBody };
 
+/** Tashqi manba bergan maydonlargina to'ldiriladi. Bo'lim, rasm va narxni sotuvchi o'zi tanlaydi. */
+const fromFound = (barcode: string | null, f: NonNullable<Lookup['found']>): BookBody => ({
+  ...emptyBook, barcode, title: f.title, authors: f.authors, publisher: f.publisher, year: f.year, pages: f.pages, lang: f.lang ?? emptyBook.lang,
+});
+
 /** Bitta oyna: skaner, kod yoki nom. Saqlangach shu yerga qaytadi, skaner ochiq bo'lsa, keyingi kitobni kutadi. */
 function Add({ live, go }: { live: boolean; go: Go }) {
   const [q, setQ] = useState('');
@@ -235,9 +240,17 @@ function Add({ live, go }: { live: boolean; go: Go }) {
         <>
           <p>{plain(result.items.length ? t('add.choose', { q }) : result.barcode ? t('add.unknown', { barcode: result.barcode }) : t('add.notFound', { q })).split('\n').at(-1)}</p>
           {result.items.length > 0 && <BookList items={result.items} open={(book) => setPick({ book, mine: null })} />}
+          {result.found && (
+            <div className="panel" data-found="">
+              <b>{result.found.title}</b>
+              <p>{[result.found.authors.join(', '), result.found.publisher, result.found.year].filter(Boolean).join(' · ')}</p>
+              <p className="muted">{t('app.foundNote', { source: t(`isbn.${result.found.source}`) })}</p>
+              <button className="primary" onClick={() => setPick({ create: fromFound(result.barcode, result.found!) })}>{t('app.useFound')}</button>
+            </div>
+          )}
         </>
       )}
-      <button onClick={() => setPick({ create: { ...emptyBook, barcode: result?.barcode ?? null, title: result && !result.barcode ? q.trim() : '' } })}>{t('add.create')}</button>
+      <button onClick={() => setPick({ create: { ...emptyBook, barcode: result?.barcode ?? null, title: result && !result.barcode ? q.trim() : '' } })}>{t(result?.found ? 'add.manual' : 'add.create')}</button>
       <button onClick={() => go('seller/import')}>{t('app.importExcel')}</button>
     </>
   );

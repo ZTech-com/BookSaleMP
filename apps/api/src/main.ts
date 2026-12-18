@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { beat, claudeModel, createStorage, detectDown, loadConfig, staffWith, stopOcr, Texts } from '@kb/core';
+import { beat, claudeModel, createStorage, detectDown, loadConfig, remoteIsbnSource, staffWith, stopOcr, Texts } from '@kb/core';
 import { createDb } from '@kb/db';
 import { createBot } from './bot/bot.ts';
 import type { Deps } from './bot/context.ts';
@@ -13,6 +13,7 @@ await texts.load();
 
 const deps: Deps = {
   db, config, texts, storage: createStorage(config), log: console, ai: config.ANTHROPIC_API_KEY ? claudeModel(config.ANTHROPIC_API_KEY) : null,
+  isbn: config.ISBN_LOOKUP === 'on' ? remoteIsbnSource({ googleKey: config.GOOGLE_BOOKS_API_KEY }) : null,
   download: async (filePath) => {
     const res = await fetch(`https://api.telegram.org/file/bot${config.BOT_TOKEN}/${filePath}`, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`Telegram fayl javobi: ${res.status}`);

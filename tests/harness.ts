@@ -6,7 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Message, Update } from 'grammy/types';
 import sharp from 'sharp';
 import { inject } from 'vitest';
-import { type AiRequest, createStorage, loadConfig, processOutbox, Texts } from '@kb/core';
+import { type AiRequest, type IsbnFound, createStorage, loadConfig, processOutbox, Texts } from '@kb/core';
 import { createDb, type PrismaClient } from '@kb/db';
 import { createBot } from '../apps/api/src/bot/bot.ts';
 import type { Deps } from '../apps/api/src/bot/context.ts';
@@ -39,13 +39,15 @@ export interface World {
   category: string;
   /** Soxta AI modelining navbatdagi javoblari. Bo'sh bo'lsa, model rad etgandek null qaytaradi. */
   ai: { replies: unknown[]; calls: AiRequest[] };
+  /** Soxta ISBN manbasi: books da bori topiladi, down bo'lsa xato beradi. */
+  isbn: { books: Map<string, IsbnFound>; calls: string[]; down: boolean };
   close(): Promise<void>;
 }
 
 const TABLES = `broadcast_recipients, broadcasts, banners, collection_books, collections, traffic_sources, book_stats, promo_uses, promo_codes, promotions, bonus_entries, referrals, post_visits, channel_posts, shop_channels, school_lists, bulk_answers, bulk_quotes,
   reconciliations, commission_entries, invoices, refunds, payment_events, payments, shop_payment_accounts, questions, cart_items, addresses, delivery_tariffs, order_groups, orders, order_items, order_status_history, order_messages, disputes, reviews, book_requests, request_offers, images, authors, publishers, books, book_aliases, book_authors, offers, offer_images, stock, stock_movements, favorites, complaints,
   book_imports, search_logs, shop_invites, ai_usage, api_tokens, fraud_signals, users, user_roles, staff_permissions, staff_invites, sessions, totp_secrets, shops, shop_members, branches, shop_documents,
-  stored_files, form_drafts, policy_versions, consents, settings, translations, outbox, processed_updates, heartbeats, audit_logs`;
+  stored_files, form_drafts, policy_versions, consents, settings, translations, outbox, processed_updates, heartbeats, isbn_metadata, audit_logs`;
 
 export async function createWorld(env: Record<string, string> = {}): Promise<World> {
   const db = createDb(inject('databaseUrl'));
@@ -62,10 +64,16 @@ export async function createWorld(env: Record<string, string> = {}): Promise<Wor
   const photo = await sharp({ create: { width: 60, height: 40, channels: 3, background: '#ffffff' } }).jpeg().toBuffer();
   const files = new Map<string, Buffer>();
   const aiState: World['ai'] = { replies: [], calls: [] };
+  const isbnState: World['isbn'] = { books: new Map(), calls: [], down: false };
   const deps: Deps = {
     db, config, texts: new Texts(db), storage: createStorage(config),
     log: { info() {}, warn() {}, error: (...args: unknown[]) => console.error(...args) },
     ai: { run: async (request: AiRequest) => { aiState.calls.push(request); return { json: aiState.replies.shift() ?? null, inputTokens: 2000, outputTokens: 400 }; } },
+    isbn: async (code) => {
+      isbnState.calls.push(code);
+      if (isbnState.down) throw new Error('manba ishlamayapti');
+      return isbnState.books.get(code) ?? null;
+    },
     download: async (file) => (file === 'bad' ? Buffer.from('#!/bin/sh') : file.startsWith('code') ? barcodePhoto(file.slice(4)) : files.get(file) ?? photo),
   };
   const sent: Sent[] = [];
@@ -100,7 +108,7 @@ export async function createWorld(env: Record<string, string> = {}): Promise<Wor
   };
   const login = async (id: number): Promise<string> => (await request(null, 'POST', '/api/auth', { initData: signInitData(id) })).body.token;
   return {
-    db, app, deps, sent, person, request, files, ai: aiState,
+    db, app, deps, sent, person, request, files, ai: aiState, isbn: isbnState,
     deliver: async () => {
       while (await processOutbox(db, deps.texts, async (chat, m) => {
         sent.push({ method: 'sendMessage', payload: { chat_id: Number(chat), text: m.text, buttons: m.buttons } });

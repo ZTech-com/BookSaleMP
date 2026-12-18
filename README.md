@@ -74,6 +74,13 @@ Yangi kalit kerak emas. Hammasi "Boshqaruv" da yoqiladi:
 
 Worker bitta nusxada ishlasin.
 
+## ISBN bo'yicha kitob ma'lumoti
+
+Odatda yoqiq, kalit kerak emas. Bazada yo'q ISBN uchun nom va muallif Open Library dan, topilmasa Google Books dan olinadi, sotuvchi tekshirib saqlaydi. Server bu ikki manzilga chiqa olsin: `openlibrary.org`, `www.googleapis.com`.
+
+- O'chirish: `.env` da `ISBN_LOOKUP=off`.
+- Google ishonchli ishlashi uchun (ixtiyoriy): Google Cloud Console → Books API ni yoqing → API key, uni `GOOGLE_BOOKS_API_KEY` ga yozing. Kalitsiz Google ning umumiy limiti tez-tez tugaydi, shunda faqat Open Library ishlaydi.
+
 ## AI yordamchi
 
 Ixtiyoriy. Kalit Anthropic Console da olinadi: https://platform.claude.com → Settings → API keys (hisobga oldindan kredit qo‘shiladi). Uni serverdagi `.env` ga `ANTHROPIC_API_KEY=sk-ant-...` qilib yozing va `docker compose up -d` qiling. Keyin "Boshqaruv" → "Sozlamalar" → "AI yordamchi" ni yoqing (ikki bosqichli kod so'raladi).

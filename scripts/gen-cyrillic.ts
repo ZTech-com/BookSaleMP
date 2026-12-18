@@ -5,7 +5,7 @@ import { latinToCyrillic } from '../packages/i18n/src/translit.ts';
 
 const dir = path.join(import.meta.dirname, '../packages/i18n/locales');
 const uz = JSON.parse(fs.readFileSync(path.join(dir, 'uz.json'), 'utf8')) as Record<string, string>;
-const overrides: Record<string, string> = { 'lang.choose': uz['lang.choose']!, 'lang.name': 'Ўзбекча' };
+const overrides: Record<string, string> = { 'lang.choose': uz['lang.choose']!, 'lang.name': 'Ўзбекча', 'isbn.openlibrary': 'Open Library', 'isbn.google': 'Google Books' };
 const fixed: Record<string, string> = {};
 const cy: Record<string, string> = {};
 for (const [key, value] of Object.entries(uz)) {

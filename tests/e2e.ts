@@ -202,6 +202,24 @@ try {
     await click('Saqlash');
     await sees('moderatorga yuborildi');
   });
+  await step('sotuvchi: bazada yo‘q ISBN tashqi manbadan to‘ladi, sotuvchi tekshirib saqlaydi', async () => {
+    await open('seller');
+    await click('Kitob qo‘shish');
+    await type('input[type=search]', '978-0-14-044913-6');
+    await click('Qidirish');
+    await sees('Crime and Punishment');
+    await sees('Open Library dan olindi');
+    await look('8b-isbn-topildi');
+    await click('Shu ma’lumot bilan karta ochish');
+    await until('to‘ldirilgan nom', () => run("[...document.querySelectorAll('input')].some((i) => i.value === 'Crime and Punishment')"));
+    await until('to‘ldirilgan muallif', () => run("document.body.innerHTML.includes('Fyodor Dostoyevsky')"));
+    await attach('input[type=file]', path.join(work, 'cover.jpg'));
+    await until('yuklangan rasm', () => run("Boolean(document.querySelector('.photos img'))"));
+    await run("(() => { const s = document.querySelectorAll('select')[0]; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'fiction'); s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+    await fill('Narxi, so‘m', '90000');
+    await click('Saqlash');
+    await sees('moderatorga yuborildi');
+  });
   await step('sotuvchi: Excel namunasi tekshiriladi', async () => {
     await open('seller');
     await click('Excel yoki CSV');
@@ -218,8 +236,9 @@ try {
     await sees('Sinov kitobi');
     await click('Sahifadagi hammasini');
     await look('11-yangi-kitoblar');
-    await click('Tanlanganlarni tasdiqlash (2)');
-    await sees('Tasdiqlandi: 2');
+    await sees('Crime and Punishment');
+    await click('Tanlanganlarni tasdiqlash (3)');
+    await sees('Tasdiqlandi: 3');
     await open('admin');
     await click('Ochiq shikoyatlar');
     await click('Shum bola');

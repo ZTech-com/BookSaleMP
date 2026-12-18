@@ -79,8 +79,13 @@ export const offerQuery = z.object({ page, filter: offerFilter.default('all'), q
 export const stepBody = z.object({ delta: z.union([z.literal(1), z.literal(-1)]) });
 export const offerSaved = z.object({ offerId: id, bookId: id, bookStatus });
 export const lookupQuery = z.object({ q: z.string().min(1).max(120) });
+/** Umumiy bazada yo'q ISBN uchun tashqi manbadagi ma'lumot: faqat formani to'ldiradi, sotuvchi tekshiradi. */
+export const isbnFound = z.object({
+  title: z.string(), authors: z.array(z.string()), publisher: z.string().nullable(), year: z.number().nullable(), pages: z.number().nullable(),
+  lang: bookLang.nullable(), source: z.enum(['openlibrary', 'google']),
+});
 export const lookupReply = z.object({
-  barcode: z.string().nullable(), blocked: z.boolean(), items: z.array(bookRow),
+  barcode: z.string().nullable(), blocked: z.boolean(), items: z.array(bookRow), found: isbnFound.nullable(),
   /** Shu do'konda allaqachon sotilayotgan yangi nusxa. */
   mine: z.object({ price: z.number(), quantity: z.number() }).nullable(),
 });

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { InputFile } from 'grammy';
 import {
   addNewBook, addOffer, AppError, archiveOffer, blockReason, BOOK_LANGS, BOOK_SCRIPTS, bookByBarcode, bookById, categoryName, draftShopImport,
-  findForSeller, formatSom, type Form, getForm, GRADES, type ImportError, isOfferFilter, needsConfirm, listCategories, listShopOffers, MAX_IMAGES,
+  findForSeller, formatSom, isbnSuggestion, type Form, getForm, GRADES, type ImportError, isOfferFilter, needsConfirm, listCategories, listShopOffers, MAX_IMAGES,
   MAX_IMPORT_SIZE, normalizeBarcode, notFound, type OfferFilter, parseAuthors, parsePrice, parseQuantity, parseTitle, patchOffer, requireShop,
   setForm, shopOffer, startImport, stepStock, authorNames,
 } from '@kb/core';
@@ -26,6 +26,10 @@ interface AddData {
   lang?: BookLang;
   script?: BookScript;
   categoryId?: string;
+  /** Tashqi manbadan olingan va sotuvchi tasdiqlagan qo'shimcha maydonlar. */
+  publisher?: string | null;
+  year?: number | null;
+  pages?: number | null;
   /** null: yangi kitob */
   grade?: OfferGrade | null;
   images?: string[];
@@ -66,7 +70,7 @@ async function askAdd(ctx: Ctx, form: AddForm, error?: AppError): Promise<void> 
   const { step, data } = form;
   const problem = error ? `⚠️ ${html(ctx, error.key, error.params)}\n\n` : '';
   if (step === 'find') return startAdd(ctx, problem);
-  let head = data.title ? `<b>${escapeHtml(cut(data.title, 150))}</b>\n\n` : '';
+  let head = data.title ? `<b>${escapeHtml(cut(data.title, 150))}</b>\n${data.authors ? `${escapeHtml(data.authors.join(', '))}\n` : ''}\n` : '';
   const rows: Row[] = [];
   if (data.bookId) {
     const book = await bookById(db, data.bookId);
@@ -94,9 +98,24 @@ async function pickBook(ctx: Ctx, bookId: string) {
   await askAdd(ctx, await save(ctx, { bookId: book.id }));
 }
 
+const suggestion = (ctx: Ctx, barcode: string) =>
+  isbnSuggestion(ctx.deps.db, ctx.deps.isbn, barcode, (err) => ctx.deps.log.warn({ err }, 'ISBN manbasi javob bermadi'));
+
 async function byBarcode(ctx: Ctx, barcode: string) {
   const book = await bookByBarcode(ctx.deps.db, barcode);
   if (book) return pickBook(ctx, book.id);
+  const found = await suggestion(ctx, barcode);
+  if (found) {
+    const lines = [
+      `<b>${escapeHtml(found.title)}</b>`, escapeHtml(found.authors.join(', ')),
+      ...[found.publisher, found.year, found.pages && t(ctx, 'add.foundPages', { count: found.pages })].filter(Boolean).map((v) => escapeHtml(String(v))),
+    ];
+    await render(ctx, html(ctx, 'add.found', { barcode, source: t(ctx, `isbn.${found.source}`) }, { book: lines.join('\n') }), [
+      [btn(t(ctx, 'add.useFound'), `s:new:${barcode}:f`)], [btn(t(ctx, 'add.manual'), `s:new:${barcode}`)], [btn(t(ctx, 'btn.back'), 's:add'), btn(t(ctx, 'btn.home'), 'home')],
+    ]);
+    await save(ctx, {}, 'find');
+    return;
+  }
   await render(ctx, html(ctx, 'add.unknown', { barcode }), [[btn(t(ctx, 'add.create'), `s:new:${barcode}`)], [btn(t(ctx, 'btn.back'), 's:add'), btn(t(ctx, 'btn.home'), 'home')]]);
   await save(ctx, {}, 'find');
 }
@@ -107,7 +126,7 @@ async function finish(ctx: Ctx, data: AddData, quantity: number) {
   const offer = { price: data.price!, quantity, grade: data.grade ?? null, imageIds: data.images };
   const bookId = data.bookId ?? (await addNewBook(db, userId, {
     title: data.title!, authors: data.authors!, lang: data.lang!, script: data.script!, categoryId: data.categoryId!, barcode: data.barcode ?? null,
-    coverImageId: data.images?.[0] ?? null,
+    publisher: data.publisher ?? null, year: data.year ?? null, pages: data.pages ?? null, coverImageId: data.images?.[0] ?? null,
   }, { ...offer, imageIds: data.grade ? data.images : undefined })).bookId;
   if (data.bookId) await addOffer(db, userId, data.bookId, offer);
   const [book, shop] = [await bookById(db, bookId), await requireShop(db, userId)];
@@ -285,7 +304,15 @@ export async function booksCallback(ctx: Ctx, action: string, arg: string): Prom
   switch (action) {
     case 'add': await startAdd(ctx); break;
     case 'pk': await requireShop(db, userId); await pickBook(ctx, id); break;
-    case 'new': await requireShop(db, userId); await askAdd(ctx, await save(ctx, { barcode: normalizeBarcode(id) })); break;
+    case 'new': {
+      await requireShop(db, userId);
+      const barcode = normalizeBarcode(id);
+      // Sotuvchi ko'rgan ma'lumot keshdan qayta olinadi: tugmaga ishonilmaydi.
+      const found = extra === 'f' && barcode ? await suggestion(ctx, barcode) : null;
+      const filled = found ? { title: found.title, authors: found.authors, publisher: found.publisher, year: found.year, pages: found.pages } : {};
+      await askAdd(ctx, await save(ctx, { barcode, ...filled }));
+      break;
+    }
     case 'al': await answer('lang', (d) => ({ ...d, lang: BOOK_LANGS.find((l) => l === id) ?? 'other' })); break;
     case 'as': await answer('script', (d) => ({ ...d, script: BOOK_SCRIPTS.find((s) => s === id) ?? 'OTHER' })); break;
     case 'ac': await answer('category', (d) => ({ ...d, categoryId: id })); break;

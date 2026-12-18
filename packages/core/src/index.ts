@@ -20,6 +20,7 @@ export * from './finance.ts';
 export * from './format.ts';
 export * from './forms.ts';
 export * from './images.ts';
+export * from './isbn-lookup.ts';
 export * from './imports.ts';
 export * from './label.ts';
 export * from './moderation.ts';

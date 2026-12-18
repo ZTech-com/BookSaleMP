@@ -26,6 +26,10 @@ const schema = z
     S3_SECRET_KEY: z.string().default(''),
     /** Bo'sh bo'lsa, AI yordamchi butunlay yashirin, qolgan hamma narsa odatdagidek ishlaydi. */
     ANTHROPIC_API_KEY: z.union([z.literal(''), z.string().regex(/^sk-ant-[\w-]{20,}$/, "Anthropic Console bergan kalit ko'rinishida bo'lsin")]).default(''),
+    /** off: noma'lum ISBN uchun Open Library va Google Books so'ralmaydi, karta qo'lda to'ldiriladi. */
+    ISBN_LOOKUP: z.enum(['on', 'off']).default('on'),
+    /** Ixtiyoriy. Kalitsiz Google Books ning kunlik umumiy limiti tez tugaydi, unda faqat Open Library ishlaydi. */
+    GOOGLE_BOOKS_API_KEY: z.string().regex(/^[\w-]*$/, "Google Cloud bergan kalit ko'rinishida bo'lsin").default(''),
     HOST: z.string().default('127.0.0.1'),
     PORT: z.coerce.number().int().default(3100),
     LOG_LEVEL: z.string().default('info'),

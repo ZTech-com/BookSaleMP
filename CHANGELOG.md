@@ -1,5 +1,14 @@
 # O'zgarishlar
 
+## Keyingi versiya (chiqarilmagan)
+
+- ISBN tashqi bazadan: umumiy bazada yo'q ISBN skanerlansa yoki yozilsa, nom, muallif, nashriyot, yil va bet soni Open Library dan, topilmasa Google Books dan olinadi. Chatda ma'lumot ko'rsatiladi va "To'g'ri, davom etish" yoki "Qo'lda kiritish" tanlanadi. Ilovada forma oldindan to'ladi. Til, bo'lim, rasm va narxni sotuvchi o'zi tanlaydi, karta odatdagidek moderatorga boradi.
+- Hech narsa o'ylab topilmaydi: manba bermagan maydon bo'sh qoladi. Google natijasi ISBN aynan mos kelsagina olinadi.
+- Natija `isbn_metadata` jadvalida keshlanadi: topilgani 90 kun, topilmagani 7 kun. Manba javob bermasa, keshga yozilmaydi va karta qo'lda ochiladi.
+- `.env`: `ISBN_LOOKUP=off` tashqi so'rovni o'chiradi. `GOOGLE_BOOKS_API_KEY` ixtiyoriy: kalitsiz Google ning umumiy kunlik limiti tez tugaydi (sinovda 429 qaytdi), unda faqat Open Library ishlaydi.
+- Migratsiya `20261226090000_isbn_lookup` faqat bitta jadval qo'shadi.
+- Test: 8 ta yangi test (`tests/isbn.test.ts`), e2e ga 1 qadam.
+
 ## 0.6.0: 6-bosqich, Kengayish
 
 - Do'kon jamoasi: egasi havola bilan menejer va sotuvchi taklif qiladi. Sotuvchi faqat buyurtma va do'kondagi sotuvni, menejer pul, hisobot, promokod va jamoadan boshqasini ko'radi. Xodim botdan o'zi chiqib keta oladi.

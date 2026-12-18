@@ -8,7 +8,7 @@ import {
   addNewBook, addOffer, allCategories, AppError, approveBooks, archiveOffer, blockBook, blockReason, bookByBarcode, bookById, bookCard, bookDetails, bulkOffers,
   canFixBook, categoryName, closeComplaints, complain, complainedBooks, countView, draftBaseImport, draftShopImport, editBook, findForSeller, fixBook, type FullBook, getImport,
   imageKey, type ImportError, isStale, needsConfirm, listBooks, listCategories, listFavorites, listNames, listShopOffers, logSearch, MAX_FILE_SIZE, mergeBooks,
-  normalizeBarcode, notFound, opensToday, patchOffer, renameName, requirePermission, requireShop, saveCategory, saveImage, searchBooks, searchTokens, setFavorite,
+  isbnSuggestion, normalizeBarcode, notFound, opensToday, patchOffer, renameName, requirePermission, requireShop, saveCategory, saveImage, searchBooks, searchTokens, setFavorite,
   type ShopOffer, shopOffer, startImport, stepStock, unblockBook,
 } from '@kb/core';
 import type { BookImport } from '@kb/db';
@@ -117,12 +117,15 @@ export async function registerSeller(plain: FastifyInstance, deps: Deps, bot: Bo
   app.get('/lookup', { schema: { querystring: c.lookupQuery, response: { 200: c.lookupReply } } }, async ({ access, query }) => {
     const shop = await requireShop(db, access.user.id);
     const barcode = normalizeBarcode(query.q);
-    if (!barcode) return { barcode: null, blocked: false, mine: null, items: await findForSeller(db, shop.id, query.q, SIZE) };
+    if (!barcode) return { barcode: null, blocked: false, mine: null, found: null, items: await findForSeller(db, shop.id, query.q, SIZE) };
     const book = await bookByBarcode(db, barcode);
-    if (!book) return { barcode, blocked: false, mine: null, items: [] };
+    if (!book) {
+      const found = await isbnSuggestion(db, deps.isbn, barcode, (err) => deps.log.warn({ err }, 'ISBN manbasi javob bermadi'));
+      return { barcode, blocked: false, mine: null, found, items: [] };
+    }
     const mine = await db.offer.findFirst({ where: { shopId: shop.id, bookId: book.id, condition: 'NEW', archivedAt: null } });
     return {
-      barcode, blocked: book.status === 'BLOCKED', mine: mine && { price: Number(mine.price), quantity: mine.quantity },
+      barcode, blocked: book.status === 'BLOCKED', mine: mine && { price: Number(mine.price), quantity: mine.quantity }, found: null,
       items: [{ id: book.id, title: book.title, authors: book.authors.map((a) => a.author.name), coverImageId: book.coverImageId, price: null, shops: 0 }],
     };
   });
