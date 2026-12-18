@@ -2,6 +2,8 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Do'konlar izolyatsiyasi testi (`tests/isolation.test.ts`): A do'kon egasi va B do'kon xodimi bir-birining kitobi, buyurtmasi, xaridori, moliyasi, qoldig'i, hujjati, filiali, API kaliti va xodimlariga URL dagi ID orqali ham kira olmaydi. Superadmin ikkalasini ko'radi. Teshik topilmadi.
+
 - Superadmin do'konni o'zi ochadi: Boshqaruv → "➕ Yangi do'kon ochish" (nom, telefon, hudud, manzil, xaritadagi joy, ish vaqti, STIR, parol). Sotuvchi botda "Kitob sotaman" → "🔑 Parol bilan kirish" yoki ilovada parolni yozadi, ofertaga rozi bo'ladi va do'kon darhol tasdiqlangan holda ochiladi (egasi, asosiy filial, rozilik yozuvi, jurnal, superadminga xabar).
 - Parol faqat scrypt xeshi bo'lib saqlanadi, bir marta ishlaydi; ishlatilmaguncha almashtirish yoki bekor qilish mumkin. 5 marta xato: 15 daqiqa qulf (boshqaruv logini bilan bitta hisoblagich).
 - Yangi `GET /api/offer`, `POST /api/me/shop-key`, `/api/admin/shop-keys` (faqat superadmin). Migratsiya `20261230090000_shop_keys`: faqat yangi jadval.

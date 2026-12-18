@@ -1,6 +1,6 @@
 # IMPLEMENTATION_PLAN — "PRO MAX" talablari
 
-Sana: 2026-12-18. Holat: **reja, tasdiq kutilmoqda**. Kod hali o'zgartirilmagan.
+Sana: 2026-12-18. Holat: **egasi tasdiqladi** (server keyin). A bosqich tayyor.
 
 Talablar mavjud kod bilan solishtirildi: 79 ta jadval, ~217 ta API manzil, bot, Mini App, worker.
 Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q.
@@ -80,7 +80,7 @@ Har bosqich alohida: kod, test, e2e, hujjat, commit. Avvalgi ishlayotgan imkoniy
 
 | Bosqich | Ichida | Hajmi |
 |---|---|---|
-| **A. Izolyatsiya** | 8 holatli test to'plami: buyurtma, kitob, mijoz, moliya, qoldiq, hujjat, begona xodim, superadmin. Barcha sotuvchi va do'kon manzillarini ko'rib chiqish, topilgan teshikni yopish | 1 kun |
+| **A. Izolyatsiya** ✅ `tests/isolation.test.ts`: 7 test, 8 holat, teshik topilmadi | 8 holatli test to'plami: buyurtma, kitob, mijoz, moliya, qoldiq, hujjat, begona xodim, superadmin. Barcha sotuvchi va do'kon manzillarini ko'rib chiqish, topilgan teshikni yopish | 1 kun |
 | **C. Superadmin markazi** | Panelga sana filtri, komissiya daromadi va sotuvchi qarzi. Do'kon profili bo'limlarga bo'linadi. Do'kon ma'lumotini tahrirlash, ichki izohlar, egani parol bilan almashtirish. Kuzatuv rejimi (faqat o'qish, jurnal, ekranda "Platforma administratori ko'ryapti" belgisi) | 3–4 kun |
 | **D. Do'kon egasi** | Bosh panel, boshlang'ich yo'riqnoma va progress, mijozlar ro'yxati, huquqlarni belgilash, kunlik xulosa va xabar sozlamalari | 3–4 kun |
 | **B/E. Dizayn va xaridor** | `DESIGN.md` (tokenlar, shrift, bo'shliq, komponentlar), SVG ikonkalar, xaridorga pastki navigatsiya, hamma ekranda yuklanish, bo'sh va xato holatlari | 2–3 kun |
