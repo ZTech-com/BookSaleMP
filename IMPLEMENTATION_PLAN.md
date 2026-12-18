@@ -25,8 +25,8 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q.
 | Umumiy panel (haqiqiy raqamlar) | 🟡 | Bugungi buyurtma va aylanma, do'konlar, foydalanuvchilar bor. **Sana filtri yo'q** (bugun/kecha/7/30 kun/oy/oraliq). Komissiya daromadi va sotuvchi qarzi moliyada bor, panelda yo'q |
 | Do'konni qo'lda ochish | ✅ | Bugun qo'shildi (parol bilan) |
 | Tasdiqlash, to'xtatish, qayta yoqish, komissiya | ✅ | |
-| **Do'kon ma'lumotini tahrirlash** | ❌ | Hozir faqat sotuvchining o'zi ariza orqali o'zgartiradi |
-| **Egani almashtirish / kirishni tiklash** | ❌ | Parol bilan egani o'tkazish kerak |
+| **Do'kon ma'lumotini tahrirlash** | ✅ | Hozir faqat sotuvchining o'zi ariza orqali o'zgartiradi |
+| **Egani almashtirish / kirishni tiklash** | ✅ | Parol bilan egani o'tkazish kerak |
 | Ichki izohlar | ❌ | |
 | Do'kon profili bo'limlarga bo'lingan (12 ta) | 🟡 | Ma'lumot, tarix, guvohnoma, ko'rsatkichlar bor. Kitoblar, buyurtmalar, mijozlar, to'lovlar bitta joyda emas |
 | Kuzatuv rejimi (do'kon ichini jurnal bilan ko'rish) | ❌ | Yashirin "boshqa odam bo'lib kirish" qilinmaydi: faqat o'qish va har ochilish jurnalga yoziladi |
@@ -40,8 +40,8 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q.
 | Kitob qo'shish, Excel import, ommaviy amal, qoldiq, qoldiq kamayganda xabar | ✅ | |
 | Buyurtma holatlari, tez sotuv, chek | ✅ | |
 | Hisobot, hisob-kitob, filial, API kaliti, aksiya, kanal | ✅ | |
-| **Bosh panel** (bugungi savdo, kutayotgan buyurtma, tugayotgan kitob, "keyin nima qilish kerak") | ❌ | Hozir kitoblar ro'yxati bilan ochiladi |
-| **Boshlang'ich yo'riqnoma** (profil → 1-kitob → yetkazish → to'lov → xodim) va progress | ❌ | |
+| **Bosh panel** (bugungi savdo, kutayotgan buyurtma, tugayotgan kitob, "keyin nima qilish kerak") | ✅ | Hozir kitoblar ro'yxati bilan ochiladi |
+| **Boshlang'ich yo'riqnoma** (profil → 1-kitob → yetkazish → to'lov → xodim) va progress | ✅ | |
 | Rollar | 🟡 | 3 ta: Ega, Menejer, Sotuvchi. Talabda 6 ta va sozlanadigan huquqlar |
 | Mijozlar bo'limi | ❌ | Buyurtmalarda xaridor bor, alohida ro'yxat yo'q |
 | Kunlik / haftalik xulosa, xabar sozlamalari | ❌ | |
@@ -82,7 +82,7 @@ Har bosqich alohida: kod, test, e2e, hujjat, commit. Avvalgi ishlayotgan imkoniy
 |---|---|---|
 | **A. Izolyatsiya** ✅ `tests/isolation.test.ts`: 7 test, 8 holat, teshik topilmadi | 8 holatli test to'plami: buyurtma, kitob, mijoz, moliya, qoldiq, hujjat, begona xodim, superadmin. Barcha sotuvchi va do'kon manzillarini ko'rib chiqish, topilgan teshikni yopish | 1 kun |
 | **C. Superadmin markazi** 🟡 tayyor: davrli analitika, komissiya, tahrir, izoh, egani almashtirish, faqat ko‘rish rejimi. Qoldi: biznes profil bo‘limlari | Panelga sana filtri, komissiya daromadi va sotuvchi qarzi. Do'kon profili bo'limlarga bo'linadi. Do'kon ma'lumotini tahrirlash, ichki izohlar, egani parol bilan almashtirish. Kuzatuv rejimi (faqat o'qish, jurnal, ekranda "Platforma administratori ko'ryapti" belgisi) | 3–4 kun |
-| **D. Do'kon egasi** | Bosh panel, boshlang'ich yo'riqnoma va progress, mijozlar ro'yxati, huquqlarni belgilash, kunlik xulosa va xabar sozlamalari | 3–4 kun |
+| **D. Do'kon egasi** 🟡 tayyor: bugungi panel, ishga tushirish qadamlari, xaridorlar. Qoldi: sozlanadigan huquqlar, bildirishnoma sozlamalari | Bosh panel, boshlang'ich yo'riqnoma va progress, mijozlar ro'yxati, huquqlarni belgilash, kunlik xulosa va xabar sozlamalari | 3–4 kun |
 | **B/E. Dizayn va xaridor** | `DESIGN.md` (tokenlar, shrift, bo'shliq, komponentlar), SVG ikonkalar, xaridorga pastki navigatsiya, hamma ekranda yuklanish, bo'sh va xato holatlari | 2–3 kun |
 | **F. Bot** ✅ buyruqlar, rolga qarab menyu tugmasi, startapp havolalari | Rolga qarab doimiy menyu, ilovaning kerakli bo'limiga to'g'ridan-to'g'ri havola | 1 kun |
 | **H. Ishga tushirish** | Server, domen, webhook rejimi, zaxira nusxa, monitoring, 100 ming kitobda tezlik sinovi, kompyuter uchun web panel | server tanlangach 2–3 kun |
