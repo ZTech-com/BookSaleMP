@@ -1578,5 +1578,10 @@
   "tab.profile": "Profil",
   "shopAdm.sec.contact": "Egasi va aloqa",
   "shopAdm.sec.place": "Manzil va ish vaqti",
-  "shopAdm.sec.legal": "Qonuniy ma’lumot"
+  "shopAdm.sec.legal": "Qonuniy ma’lumot",
+  "hint.title": "Bozordagi narx",
+  "hint.alone": "Bu kitobni hozir boshqa do‘kon sotmayapti: narxni o‘zingiz belgilaysiz.",
+  "hint.line": "💡 {shops} ta do‘konda: {min} – {max} so‘m",
+  "hint.use": "O‘rtacha narxni qo‘yish: {price} so‘m",
+  "hint.bot": "💡 Boshqa {shops} ta do‘konda: {min} – {max} so‘m (o‘rtacha {median})."
 }

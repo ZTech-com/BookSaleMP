@@ -9,8 +9,7 @@ import {
   canFixBook, categoryName, closeComplaints, complain, complainedBooks, countView, draftBaseImport, draftShopImport, editBook, findForSeller, fixBook, type FullBook, getImport,
   imageKey, type ImportError, isStale, needsConfirm, listBooks, listCategories, listFavorites, listNames, listShopOffers, logSearch, MAX_FILE_SIZE, mergeBooks,
   isbnSuggestion, normalizeBarcode, notFound, opensToday, patchOffer, renameName, requirePermission, requireShop, saveCategory, saveImage, searchBooks, searchTokens, setFavorite,
-  type ShopOffer, shopOffer, startImport, stepStock, unblockBook,
-} from '@kb/core';
+  type ShopOffer, shopOffer, startImport, stepStock, unblockBook, priceHint } from '@kb/core';
 import type { BookImport } from '@kb/db';
 import type { LangCode } from '@kb/i18n';
 import { templateFile } from './bot/books.ts';
@@ -148,6 +147,7 @@ export async function registerSeller(plain: FastifyInstance, deps: Deps, bot: Bo
     const { items, total } = await listShopOffers(db, req.access.user.id, req.query.filter, searchTokens(req.query.q), req.query.page, SIZE);
     return { items: items.map((o) => offerJson(deps, o, langOf(req))), total };
   });
+  app.get('/price-hint/:id', { schema: { params: c.idParams, response: { 200: c.priceHint } } }, ({ access, params }) => priceHint(db, access.user.id, params.id));
   app.post('/offers', { schema: { body: c.newOfferBody, response: { 200: c.offerSaved } } }, async ({ access, body: { bookId, ...offer } }) => {
     const result = await addOffer(db, access.user.id, bookId, offer);
     return saved(result.offerId, bookId);

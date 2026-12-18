@@ -126,3 +126,16 @@ describe('egasi xodimlarga huquq beradi', () => {
     expect(await audible(w.db, [owner.id], 'daily')).toEqual([owner.id]);
   });
 });
+
+describe('bozordagi narx', () => {
+  it('boshqa do‘konlarning yangi kitob narxi: o‘zinikini va tugaganini hisobga olmaydi', async () => {
+    const book = await w.db.$transaction((tx) => createBook(tx, { title: 'Narx', authors: ['Muallif'], lang: 'uz', script: 'LATIN', categoryId: 'fiction', barcode: null }, 'ACTIVE', null));
+    expect((await w.request(shop.token, 'GET', `/api/shop/price-hint/${book.id}`)).body).toEqual({ shops: 0, min: null, median: null, max: null });
+    const others = [await w.shop(3, 'B'), await w.shop(5, 'C'), await w.shop(7, 'D')];
+    const prices = [4_000_000, 5_000_000, 9_000_000];
+    for (const [i, o] of others.entries()) await w.request(o.token, 'POST', '/api/shop/offers', { bookId: book.id, price: prices[i], quantity: i === 2 ? 0 : 2 });
+    await w.request(shop.token, 'POST', '/api/shop/offers', { bookId: book.id, price: 100_000, quantity: 5 });
+    expect((await w.request(shop.token, 'GET', `/api/shop/price-hint/${book.id}`)).body).toEqual({ shops: 2, min: 4_000_000, median: 4_500_000, max: 5_000_000 });
+    expect((await w.request(await w.login(9), 'GET', `/api/shop/price-hint/${book.id}`)).status).toBe(404);
+  });
+});

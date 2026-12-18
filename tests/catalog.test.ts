@@ -382,7 +382,7 @@ describe('ilova API', () => {
     const stranger = await w.login(3);
     const spec = (await w.request(null, 'GET', '/api/openapi.json')).body.paths as Record<string, object>;
     const shopRoutes = Object.entries(spec).filter(([url]) => url.startsWith('/api/shop/')).flatMap(([url, methods]) => Object.keys(methods).map((m) => [m.toUpperCase(), url] as const));
-    expect(shopRoutes).toHaveLength(13);
+    expect(shopRoutes).toHaveLength(14);
     const bodies: Record<string, unknown> = {
       'POST /api/shop/books': { book: { ...bookBody, coverImageId: image }, offer: { price: 2_000_000, quantity: 1 } }, 'PUT /api/shop/books/{id}': bookBody,
       'POST /api/shop/offers': { bookId: book.id, price: 2_000_000, quantity: 1 }, 'PATCH /api/shop/offers/{id}': { price: 2_000_000 }, 'POST /api/shop/offers/{id}/step': { delta: 1 },

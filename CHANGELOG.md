@@ -2,6 +2,7 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Bozordagi narx: sotuvchi kitob qo'shayotganda (ilovada ham, botda ham) shu kitobni boshqa do'konlar yangi holatda qanchaga sotayotganini ko'radi (eng arzon, eng qimmat, o'rtacha) va bir bosishda o'rtacha narxni qo'yadi. Do'kon nomi ko'rsatilmaydi, o'zi va tugagan kitoblar hisobga olinmaydi. `GET /api/shop/price-hint/:id`.
 - Xodimlar huquqlari: egasi "Jamoa" sahifasida menejerga hisobot/xaridorlar va aksiyalarni, sotuvchiga kitob qo'shish va narx/sonni o'zgartirishni ochadi. Tayyor to'plamlar: Qat'iy, Ishonchli menejer, Kichik do'kon. Server har so'rovda tekshiradi; pul va jamoa faqat egasida. Migratsiya `20270101090000_staff_rights` (faqat ustun qo'shadi).
 - Bildirishnomalar: do'kon xodimi profilda kechki yakun va tugayotgan kitob xabarini o'chira oladi. Buyurtma, to'lov va nizo xabarlari o'chmaydi.
 - Xaridorga pastki panel (Bosh, Sevimli, Savat + son, Buyurtma, Profil) va SVG ikonkalar. Bosh sahifadagi takror tugmalar panelga o'tdi.

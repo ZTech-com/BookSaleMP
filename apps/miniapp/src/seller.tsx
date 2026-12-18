@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import type { BookBody, BookRow, BulkAction, Grade, Lookup, MemberRole, OfferFilter, OfferSaved, OwnShop, Paged, ShopOffer } from '@kb/contracts';
+import type { BookBody, BookRow, BulkAction, Grade, Lookup, MemberRole, OfferFilter, OfferSaved, OwnShop, Paged, ShopOffer, PriceHint } from '@kb/contracts';
 import { GRADE_LIST, OFFER_FILTER_LIST } from '@kb/contracts/limits';
 import { api, t, useAction, useLoad, useRemembered } from './api.ts';
 import { BookFields, bookOf, bookReady, emptyBook, Images, ImportForm } from './forms.tsx';
@@ -272,6 +272,19 @@ function Add({ live, go }: { live: boolean; go: Go }) {
   );
 }
 
+/** Boshqa do'konlardagi narx: sotuvchi raqobatbardosh narx qo'yadi. Bir bosishda o'rtacha narxni oladi. */
+function MarketPrice({ bookId, setPrice }: { bookId: string; setPrice(p: string): void }) {
+  const { data } = useLoad<PriceHint>(`/shop/price-hint/${bookId}`);
+  if (!data) return null;
+  if (!data.shops) return <p className="muted">{t('hint.alone')}</p>;
+  return (
+    <section className="panel" aria-label={t('hint.title')}>
+      <p>{t('hint.line', { shops: data.shops, min: som(data.min!), max: som(data.max!) })}</p>
+      <button type="button" onClick={() => setPrice(String(data.median! / 100))}>{t('hint.use', { price: som(data.median!) })}</button>
+    </section>
+  );
+}
+
 function AddOffer({ pick, cancel, done }: { pick: Pick; cancel(): void; done(title: string, status: OfferSaved['bookStatus']): void }) {
   const mine = 'book' in pick ? pick.mine : null;
   const [book, setBook] = useState('create' in pick ? pick.create : emptyBook);
@@ -296,6 +309,7 @@ function AddOffer({ pick, cancel, done }: { pick: Pick; cancel(): void; done(tit
       <h1>{isNew ? t('add.create') : pick.book.title}</h1>
       {!isNew && <div className="split"><Cover id={pick.book.coverImageId} title={pick.book.title} /><span className="muted">{pick.book.authors.join(', ')}</span></div>}
       {mine && <p className="alert">{t('add.have', { price: som(mine.price), count: mine.quantity })}</p>}
+      {!isNew && <MarketPrice bookId={pick.book.id} setPrice={setPrice} />}
       {isNew && <BookFields book={book} onChange={setBook} to="shop" />}
       <div className="pair">
         <PriceInput label={t('app.price')} value={price} onChange={setPrice} autoFocus={!isNew} />

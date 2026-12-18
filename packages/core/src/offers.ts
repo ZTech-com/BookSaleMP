@@ -270,3 +270,20 @@ export async function bulkOffers(
     return { changed, skipped: ids.length - changed };
   });
 }
+
+/**
+ * Bozordagi narx: shu kitobni boshqa tasdiqlangan do'konlar yangi holatda qanchaga sotmoqda.
+ * Sotuvchi narx qo'yishdan oldin ko'radi. Narxlar xaridorga baribir ochiq, do'kon nomi ko'rsatilmaydi.
+ */
+export async function priceHint(db: Tx, userId: string, bookId: string) {
+  const shop = await requireShop(db, userId);
+  const rows = await db.offer.findMany({
+    where: { bookId, shopId: { not: shop.id }, archivedAt: null, status: 'ACTIVE', grade: null, quantity: { gt: 0 }, shop: { status: 'APPROVED' } },
+    select: { price: true, salePrice: true },
+  });
+  const prices = rows.map((r) => Number(r.salePrice ?? r.price)).sort((a, b) => a - b);
+  if (!prices.length) return { shops: 0, min: null, median: null, max: null };
+  const mid = prices.length >> 1;
+  const median = prices.length % 2 ? prices[mid]! : Math.round((prices[mid - 1]! + prices[mid]!) / 2);
+  return { shops: prices.length, min: prices[0]!, median, max: prices.at(-1)! };
+}

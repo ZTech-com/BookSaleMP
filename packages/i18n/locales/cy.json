@@ -1578,5 +1578,10 @@
   "tab.profile": "Профил",
   "shopAdm.sec.contact": "Эгаси ва алоқа",
   "shopAdm.sec.place": "Манзил ва иш вақти",
-  "shopAdm.sec.legal": "Қонуний маълумот"
+  "shopAdm.sec.legal": "Қонуний маълумот",
+  "hint.title": "Бозордаги нарх",
+  "hint.alone": "Бу китобни ҳозир бошқа дўкон сотмаяпти: нархни ўзингиз белгилайсиз.",
+  "hint.line": "💡 {shops} та дўконда: {min} – {max} сўм",
+  "hint.use": "Ўртача нархни қўйиш: {price} сўм",
+  "hint.bot": "💡 Бошқа {shops} та дўконда: {min} – {max} сўм (ўртача {median})."
 }

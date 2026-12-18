@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { InputFile } from 'grammy';
 import {
+  priceHint,
   addNewBook, addOffer, AppError, archiveOffer, blockReason, BOOK_LANGS, BOOK_SCRIPTS, bookByBarcode, bookById, categoryName, draftShopImport,
   findForSeller, formatSom, isbnSuggestion, type Form, getForm, GRADES, type ImportError, isOfferFilter, needsConfirm, listCategories, listShopOffers, MAX_IMAGES,
   MAX_IMPORT_SIZE, normalizeBarcode, notFound, type OfferFilter, parseAuthors, parsePrice, parseQuantity, parseTitle, patchOffer, requireShop,
@@ -78,6 +79,11 @@ async function askAdd(ctx: Ctx, form: AddForm, error?: AppError): Promise<void> 
     head = `<b>${escapeHtml(cut(book.title, 150))}</b>\n${escapeHtml(authorNames(book))}\n`
       + `${book.status === 'PENDING' ? `${html(ctx, 'offer.pending')}\n` : ''}`
       + `${mine ? `${html(ctx, 'add.have', { price: formatSom(mine.price), count: mine.quantity })}\n` : ''}\n`;
+    // Narx so'ralganda bozordagi narx ham ko'rinadi: sotuvchi raqobatbardosh narx qo'yadi.
+    if (step === 'price' && !data.grade) {
+      const hint = await priceHint(db, userOf(ctx), book.id);
+      if (hint.shops) head += `${html(ctx, 'hint.bot', { shops: hint.shops, min: formatSom(BigInt(hint.min!)), max: formatSom(BigInt(hint.max!)), median: formatSom(BigInt(hint.median!)) })}\n\n`;
+    }
   }
   const images = data.images?.length ?? 0;
   if (step === 'lang') rows.push(...grid(BOOK_LANGS.map((l) => btn(t(ctx, `blang.${l}`), `s:al:${l}`)), 2));

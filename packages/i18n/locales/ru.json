@@ -1578,5 +1578,10 @@
   "tab.profile": "Профиль",
   "shopAdm.sec.contact": "Владелец и контакты",
   "shopAdm.sec.place": "Адрес и часы работы",
-  "shopAdm.sec.legal": "Юридические данные"
+  "shopAdm.sec.legal": "Юридические данные",
+  "hint.title": "Цена на рынке",
+  "hint.alone": "Эту книгу сейчас не продаёт другой магазин: цену задаёте вы.",
+  "hint.line": "💡 В {shops} магазинах: {min} – {max} сум",
+  "hint.use": "Поставить среднюю цену: {price} сум",
+  "hint.bot": "💡 В других магазинах ({shops}): {min} – {max} сум (в среднем {median})."
 }
