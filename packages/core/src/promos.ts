@@ -1,6 +1,6 @@
 import type { PrismaClient, PromoCode, Promotion, Tx } from '@kb/db';
 import { type Access, requirePermission } from './access.ts';
-import { shopWithRight } from './team.ts';
+import { requirePro, shopWithRight } from './team.ts';
 import { audit } from './audit.ts';
 import { AppError, notFound } from './errors.ts';
 import { formatSom, MIN_PRICE, TIYIN } from './offers.ts';
@@ -173,12 +173,17 @@ export async function shopPromos(db: Tx, userId: string) {
   return { promotions: promotions.map((p) => ({ ...p, titles: p.offerIds.map((id) => title.get(id) ?? '—') })), codes };
 }
 
-export const createShopCode = async (db: PrismaClient, userId: string, input: CodeInput) => createCode(db, userId, (await shopWithRight(db, userId, 'managerPromos')).id, input);
+export async function createShopCode(db: PrismaClient, userId: string, input: CodeInput) {
+  const shop = await shopWithRight(db, userId, 'managerPromos');
+  requirePro(shop);
+  return createCode(db, userId, shop.id, input);
+}
 export const switchShopCode = async (db: PrismaClient, userId: string, id: string, enabled: boolean) => switchCode(db, userId, (await shopWithRight(db, userId, 'managerPromos')).id, id, enabled);
 
 /** null: bepul yetkazish o'chadi. */
 export async function setFreeDelivery(db: PrismaClient, userId: string, minTotal: number | null): Promise<void> {
   const shop = await shopWithRight(db, userId, 'managerPromos');
+  if (minTotal !== null) requirePro(shop);
   if (minTotal !== null && minTotal < MIN_PRICE) throw new AppError('err.price');
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM shops WHERE id = ${shop.id}::uuid FOR UPDATE`;
@@ -190,6 +195,7 @@ export async function setFreeDelivery(db: PrismaClient, userId: string, minTotal
 
 export async function createBundle(db: PrismaClient, userId: string, input: { count: number; price: number; offerIds: string[]; endsAt: Date | null }): Promise<void> {
   const shop = await shopWithRight(db, userId, 'managerPromos');
+  requirePro(shop);
   const offerIds = [...new Set(input.offerIds)];
   if (input.price < MIN_PRICE) throw new AppError('err.price');
   if (input.endsAt && input.endsAt <= new Date()) throw new AppError('err.promoDate');

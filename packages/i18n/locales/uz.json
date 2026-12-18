@@ -1604,5 +1604,6 @@
   "report.total": "Jami tushum",
   "report.quickRevenue": "Do‘kondagi sotuv",
   "report.stock": "Omborda (dona · qiymati)",
-  "report.online": "🌐 Onlayn buyurtmalar"
+  "report.online": "🌐 Onlayn buyurtmalar",
+  "err.planPro": "Bu imkoniyat PRO tarifda. Ulash uchun administratorga yozing."
 }

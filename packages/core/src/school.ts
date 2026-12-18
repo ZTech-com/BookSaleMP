@@ -224,6 +224,7 @@ export async function shopQuotes(db: Tx, userId: string) {
 export async function answerQuote(db: PrismaClient, userId: string, id: string, prices: { offerId: string; price: number }[], note: string): Promise<void> {
   await db.$transaction(async (tx) => {
     const shop = await workShop(tx, userId);
+    if (shop.plan !== 'PRO') throw new AppError('err.planPro');
     await tx.$queryRaw`SELECT id FROM bulk_quotes WHERE id = ${id}::uuid FOR UPDATE`;
     const quote = await tx.bulkQuote.findFirst({ where: { id, ...openQuote(), userId: { not: shop.ownerId } } });
     if (!quote) throw new AppError('err.requestClosed', {}, 409);

@@ -64,6 +64,16 @@ describe('Oddiy tarif', () => {
     expect((await w.request(shop.token, 'GET', '/api/workspace')).body.steps.map((s: any) => s.key)).not.toContain('payment');
   });
 
+  it('aksiya, bepul yetkazish va to‘lov hisobi faqat PRO da: server o‘zi rad etadi', async () => {
+    await toBasic();
+    const code = { code: 'KITOB10', percent: 10, amount: null, maxDiscount: null, minTotal: 0, usageLimit: null, perUser: 1, endsAt: null };
+    expect((await w.request(shop.token, 'POST', '/api/trade/promos/codes', code)).body.error).toBe('err.planPro');
+    expect((await w.request(shop.token, 'PUT', '/api/trade/promos/free-delivery', { minTotal: 10_000_000 })).body.error).toBe('err.planPro');
+    // O'chirish va ko'rish ochiq: Oddiyga o'tgan do'kon eski aksiyasini to'xtata oladi.
+    expect((await w.request(shop.token, 'PUT', '/api/trade/promos/free-delivery', { minTotal: null })).status).toBe(200);
+    expect((await w.request(shop.token, 'GET', '/api/trade/promos')).status).toBe(200);
+  });
+
   it('faqat superadmin tarifni o‘zgartiradi; PRO ga qaytsa savdo ochiladi', async () => {
     expect((await w.request(shop.token, 'PUT', `/api/admin/shops/${shop.id}/plan`, { plan: 'PRO' })).status).toBe(404);
     await toBasic();

@@ -39,6 +39,11 @@ export async function shopWithRight(db: Tx, userId: string, right: StaffRight): 
   return mine.shop;
 }
 
+/** Onlayn savdo, to'lov va aksiya faqat PRO tarifda. Oddiy do'kon ularni yoqa olmaydi (o'chirish va ko'rish ochiq). */
+export function requirePro(shop: { plan: string }): void {
+  if (shop.plan !== 'PRO') throw new AppError('err.planPro');
+}
+
 export async function setStaffRights(db: PrismaClient, userId: string, rights: readonly string[]): Promise<void> {
   const next = STAFF_RIGHTS.filter((r) => rights.includes(r));
   await db.$transaction(async (tx) => {

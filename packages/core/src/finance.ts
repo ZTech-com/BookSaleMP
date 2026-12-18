@@ -46,6 +46,7 @@ export interface AccountInput {
 export async function saveAccount(db: PrismaClient, userId: string, key: Buffer, input: AccountInput): Promise<void> {
   const shop = await ownedShop(db, userId);
   if (shop.status !== 'APPROVED') throw new AppError('err.payShop');
+  if (shop.plan !== 'PRO') throw new AppError('err.planPro');
   const merchantId = input.merchantId.trim();
   const serviceId = input.serviceId.trim();
   const [secret, testSecret] = [input.secret.trim(), input.testSecret.trim()];
