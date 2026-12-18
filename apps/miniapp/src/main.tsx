@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { Me, MemberRole, Offer, OwnShop } from '@kb/contracts';
 import { api, features, login, setTexts, t, useLoad } from './api.ts';
 import { Buyer } from './catalog.tsx';
-import { hasBackButton, tg } from './telegram.ts';
+import { hasBackButton, tg, startPath } from './telegram.ts';
 import { Field, Problem } from './ui.tsx';
 import './style.css';
 
@@ -15,7 +15,7 @@ export type Go = (path: string) => void;
 function App() {
   const [me, setMe] = useState<Me>();
   const [error, setError] = useState('');
-  const [stack, setStack] = useState<string[]>([new URLSearchParams(location.search).get('s') ?? 'buyer']);
+  const [stack, setStack] = useState<string[]>([startPath()]);
   const path = stack.at(-1)!;
 
   const start = useCallback(async () => {

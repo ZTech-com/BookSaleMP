@@ -2,6 +2,8 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Do'kon egasining bosh sahifasi (D bosqich): "Bugun" kartasi (buyurtmalar, summa faqat egaga, javob kutayotganlar, tugagan va 1 dona qolgan kitoblar, sonini tasdiqlash kerak bo'lganlar), "Do'konni ishga tushirish" qadamlari (progress bilan), Xaridorlar ro'yxati (faqat egasi). `GET /api/workspace`, `GET /api/customers`.
+- Bot menyusi (F bosqich): "/" buyruqlari (/start, /buy, /sell, /orders, /cart, /lang, /help) o'zbek va rus tilida; chatdagi "📚 Ilova" tugmasi foydalanuvchining bo'limini (xaridor, sotuvchi, boshqaruv) ochadi; Mini App `startapp` havolasi bilan kerakli bo'limda ochiladi (masalan `startapp=seller_orders`).
 - Superadmin markazi (C bosqich, 1-qism):
   - Analitika davri: bugun, kecha, 7 kun, 30 kun, shu oy, o'tgan oy, ixtiyoriy sana (Toshkent vaqti). Yangi raqamlar: platforma komissiyasi, yakunlangan, bekor/rad etilgan, to'lanmagan hisoblar.
   - Do'kon sahifasida: ma'lumotni tahrirlash (asosiy filial ham yangilanadi, egaga xabar boradi), ichki izohlar (sotuvchiga ko'rinmaydi), egani parol bilan almashtirish (eski ega chiqadi, kitob/buyurtma/xodimlar joyida), do'kon ichini faqat ko'rish (har ochilish jurnalga yoziladi, ekranda ogohlantirish).

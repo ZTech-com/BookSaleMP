@@ -9,6 +9,7 @@ import { buyerCallback, buyerInput, complaintForm, complaintInput, inlineResults
 import { type Ctx, type Deps, html, t } from './context.ts';
 import { adsCallback, LIST_FORM, listInput } from './growth.ts';
 import { buyerShop, buyerShops, chooseLanguage, chooseSection, home, openSection, showOffer } from './menus.ts';
+import { replyWithApp } from './commands.ts';
 import { openOrderLink, TRADE_FORMS, tradeCallback, tradeInput } from './orders.ts';
 import { prompt, sellerCallback, sellerInput } from './seller.ts';
 import { removeReplyKeyboard } from './ui.ts';
@@ -117,6 +118,12 @@ export function createBot(deps: Deps, botInfo?: BotConfig<Ctx>['botInfo']) {
   });
 
   inChat.command('lang', (ctx) => chooseLanguage(ctx));
+  // Doimiy menyu buyruqlari: bir bosishda kerakli joy.
+  inChat.command('buy', async (ctx) => { await pauseForms(db, ctx.access.user.id); await openSection(ctx, 'buyer'); });
+  inChat.command('sell', async (ctx) => { await pauseForms(db, ctx.access.user.id); await openSection(ctx, 'seller'); });
+  inChat.command('orders', (ctx) => replyWithApp(ctx, 'cmd.ordersText', 'buyer/orders'));
+  inChat.command('cart', (ctx) => replyWithApp(ctx, 'cmd.cartText', 'buyer/cart'));
+  inChat.command('help', (ctx) => replyWithApp(ctx, 'cmd.helpText', 'buyer'));
 
   // Do'kon botni kanaliga admin qilganda kanal o'zi ulanadi, huquq olinganda postlar to'xtaydi.
   bot.on('my_chat_member', async (ctx) => {

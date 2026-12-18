@@ -6,6 +6,7 @@ import { adminHome } from './admin.ts';
 import { askLogin, loginRequired } from './login.ts';
 import { type Ctx, html, t } from './context.ts';
 import { sellerHome } from './seller.ts';
+import { syncMenuButton } from './commands.ts';
 import { appButton, backHome, btn, link, mapUrl, pager, render } from './ui.ts';
 
 const PAGE = 6;
@@ -27,6 +28,7 @@ export async function chooseSection(ctx: Ctx) {
 /** Oxirgi tanlangan bo'limning bosh menyusi. */
 export async function home(ctx: Ctx) {
   const { lastSection } = ctx.access.user;
+  if (lastSection === 'seller' || lastSection === 'buyer' || (lastSection === 'admin' && ctx.access.isStaff)) await syncMenuButton(ctx, lastSection);
   if (lastSection === 'admin' && ctx.access.isStaff) return adminHome(ctx);
   if (lastSection === 'seller') return sellerHome(ctx);
   if (lastSection === 'buyer') return buyerHome(ctx);

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { beat, claudeModel, createStorage, detectDown, loadConfig, remoteIsbnSource, staffWith, stopOcr, Texts } from '@kb/core';
+import { setupCommands } from './bot/commands.ts';
 import { createDb } from '@kb/db';
 import { createBot } from './bot/bot.ts';
 import type { Deps } from './bot/context.ts';
@@ -42,6 +43,7 @@ if (config.BOT_MODE === 'webhook') {
     process.exit(1);
   });
 }
+await setupCommands(bot, deps).catch((err) => app.log.warn({ err }, 'Bot menyusini o‘rnatib bo‘lmadi'));
 app.log.info(`@${bot.botInfo.username} ishga tushdi (${config.BOT_MODE})`);
 
 /** Worker to'xtasa, navbat ham ishlamaydi. Shuning uchun xabar superadminga bevosita yuboriladi. */

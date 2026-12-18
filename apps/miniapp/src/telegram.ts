@@ -1,5 +1,7 @@
 interface WebApp {
   initData: string;
+  /** t.me/bot?startapp=seller_orders havolasidan keladi. */
+  initDataUnsafe?: { start_param?: string };
   colorScheme: 'light' | 'dark';
   onEvent(event: 'themeChanged', cb: () => void): void;
   ready(): void;
@@ -17,6 +19,11 @@ declare global {
   }
 }
 export const tg = window.Telegram?.WebApp;
+/** Ilova qaysi bo'limda ochilsin: ?s=... yoki havoladagi startapp (seller_orders -> seller/orders). */
+export function startPath(): string {
+  const raw = new URLSearchParams(location.search).get('s') ?? tg?.initDataUnsafe?.start_param?.replaceAll('_', '/') ?? '';
+  return /^(buyer|seller|admin)(\/[a-z0-9-]{1,40}){0,2}$/.test(raw) ? raw : 'buyer';
+}
 export const hasBackButton = Boolean(tg?.isVersionAtLeast('6.1'));
 export const openLink = (url: string) => (tg?.initData ? tg.openLink(url) : window.open(url, '_blank', 'noopener'));
 

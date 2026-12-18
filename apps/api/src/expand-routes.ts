@@ -5,7 +5,7 @@ import * as c from '@kb/contracts';
 import {
   adminExport, aiDraft, aiPick, aiReady, aiStats, type ApiCaller, apiCaller, apiOffers, apiOrders, apiPatchOffer, AppError, blockUser, createApiToken, createShopInvite,
   formatDate, getSettings, isBlocked, isForever, listApiTokens, listBranches, listSignals, listTeam, markSignal, moveStock, notFound, offerStock, quickSale, removeBranch, removeMember,
-  requireShop, revokeApiToken, saveBranch, searchUsers, setBranchStock, setMemberRole, setRequestMode, shopMetrics, unblockUser, userDetails,
+  requireShop, revokeApiToken, saveBranch, searchUsers, setBranchStock, setMemberRole, setRequestMode, shopCustomers, shopMetrics, shopToday, unblockUser, userDetails,
 } from '@kb/core';
 import type { User } from '@kb/db';
 import type { LangCode } from '@kb/i18n';
@@ -28,6 +28,10 @@ export function registerExpand(plain: FastifyInstance, deps: Deps, bot: Bot<Ctx>
   const { db } = deps;
   const app = typed(plain);
   const botUsername = bot.botInfo.username ?? '';
+
+  // ---------- Bosh sahifa ----------
+  app.get('/workspace', { schema: { response: { 200: c.shopToday } } }, ({ access }) => shopToday(db, access.user.id));
+  app.get('/customers', { schema: { querystring: c.pageQuery, response: { 200: c.customerPage } } }, ({ access, query }) => shopCustomers(db, access.user.id, query.page, SIZE));
 
   // ---------- Jamoa ----------
   app.get('/team', { schema: { response: { 200: c.team } } }, ({ access }) => listTeam(db, access.user.id));

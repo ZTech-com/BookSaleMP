@@ -9,6 +9,7 @@ import { Orders, OrderView } from './order.tsx';
 import { Sale, ShopRequests } from './shop-trade.tsx';
 import { buzz } from './telegram.ts';
 import { Actions, BookList, Cover, Facts, Field, hours, Loaded, NumberInput, Pager, plain, PriceInput, Problem, Reveal, Select, som, toTiyin, useDebounced } from './ui.tsx';
+import { Customers, Today } from './workspace.tsx';
 
 const Scanner = lazy(() => import('./scanner.tsx'));
 const Growth = lazy(() => import('./shop-growth.tsx'));
@@ -38,6 +39,7 @@ export default function Seller({ shop, role, trade, path: [page, id], go, back }
     case 'requests': return <ShopRequests go={go} />;
     case 'promos': case 'channel': case 'quotes': case 'report': return <Growth page={page} />;
     case 'fix': return <Fix id={id!} back={back} />;
+    case 'customers': return <Customers />;
     default: return <Offers shop={shop} owner={role === 'OWNER'} trade={trade} go={go} />;
   }
 }
@@ -66,6 +68,7 @@ function Offers({ shop, owner, trade, go }: { shop: OwnShop; owner: boolean; tra
     <>
       <h1>{shop.name}</h1>
       {shop.status !== 'APPROVED' && <p className="alert">{t(`status.${shop.status}`)}{shop.status === 'SUSPENDED' && shop.statusNote && `: ${shop.statusNote}`}</p>}
+      {shop.status === 'APPROVED' && <Today go={go} filter={(filter) => set({ filter })} />}
       {/* Har kuni kerakli 3 ta amal ko'rinib turadi, qolgani "Ko'proq" ichida: ekran tugma devoriga aylanmaydi. */}
       {shop.status !== 'SUSPENDED' && (
         <div className="actions">
@@ -87,6 +90,7 @@ function Offers({ shop, owner, trade, go }: { shop: OwnShop; owner: boolean; tra
               <button onClick={() => go('seller/channel')}>{t('app.channel')}</button>
               {trade && <button onClick={() => go('seller/quotes')}>{t('app.quotes')}</button>}
               <button onClick={() => go('seller/branches')}>{t('branch.manage')}</button>
+              {trade && owner && <button onClick={() => go('seller/customers')}>{t('ws.customers')}</button>}
               {owner && <button onClick={() => go('seller/team')}>{t('team.manage')}</button>}
               {owner && <button onClick={() => go('seller/api')}>{t('api.manage')}</button>}
             </>}

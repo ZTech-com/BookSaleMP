@@ -74,6 +74,13 @@ export const shopKeyBody = z.object({
   name: z.string().max(200), phone: z.string().max(40), region: z.string().max(4), address: z.string().max(400), location: z.string().max(500),
   hours: z.string().max(20), days: z.string().max(10), taxId: z.string().max(30), password: z.string().max(100),
 });
+export const shopToday = z.object({
+  role: z.enum(['OWNER', 'MANAGER', 'CLERK']), orders: z.number(), revenue: z.number().nullable(), waiting: z.number(), soldOut: z.number(), lastOne: z.number(), stale: z.number(), offers: z.number(),
+  steps: z.array(z.object({ key: z.enum(['book', 'tenBooks', 'channel', 'payment']), done: z.boolean() })),
+});
+export const customerPage = z.object({ total: z.number(), items: z.array(z.object({ id: z.string(), name: z.string(), phone: z.string(), orders: z.number(), spent: z.number(), last: z.iso.datetime() })) });
+export type ShopToday = z.infer<typeof shopToday>;
+export type CustomerPage = z.infer<typeof customerPage>;
 export const shopEditBody = shopKeyBody.omit({ password: true });
 export const shopNoteBody = z.object({ text: z.string().max(1000) });
 export const shopNoteList = z.array(z.object({ id: z.string(), text: z.string(), author: z.string(), createdAt: z.iso.datetime() }));

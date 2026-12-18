@@ -167,6 +167,7 @@ try {
   await step('sotuvchi: ro‘yxatda son va narx bir bosishda o‘zgaradi', async () => {
     await open('seller');
     await sees('Kitob qo‘shish');
+    await sees('Bugun');
     await look('5-kitoblarim');
     const count = Number(await run("document.querySelector('output').value"));
     await click('Qoldiq +1');
@@ -278,6 +279,8 @@ try {
     await sees('Hujjatini yangilashni so‘rash kerak');
     await sees('Ma’lumotni tahrirlash');
     await sees('Egani almashtirish');
+    await open('seller/customers');
+    await sees('Xaridorlar');
     await look('9e-dokon-boshqaruvi');
   });
   await step('boshqaruv: yangi kitoblar birdan tasdiqlanadi, karta, birlashtirish, bo‘limlar', async () => {

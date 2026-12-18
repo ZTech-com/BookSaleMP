@@ -251,3 +251,11 @@ form.search input[type=search]:not([type=checkbox]) { background: var(--fill); b
 .skeleton i { border-radius: var(--r); }
 @media (prefers-reduced-motion: reduce) { button, .sections button, summary::after { transition: none; } button:active { transform: none; } }
 .split.wrap { flex-wrap: wrap; gap: 8px; }
+
+/* Do'kon bosh sahifasi */
+.today .big { font-size: 20px; margin: 4px 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips > button { width: auto; flex: 0 1 auto; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fill); }
+.steps progress { width: 100%; height: 8px; accent-color: var(--brand); }
+.steps .done { color: var(--muted, inherit); opacity: .75; min-height: 44px; display: flex; align-items: center; }
