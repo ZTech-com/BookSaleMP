@@ -1686,7 +1686,22 @@ model ShopKey {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   usedAt       DateTime? @map("used_at") @db.Timestamptz
   revokedAt    DateTime? @map("revoked_at") @db.Timestamptz
-  shopId       String?   @unique @map("shop_id") @db.Uuid
+  shopId       String?   @map("shop_id") @db.Uuid
+  /// Bo'lsa: bu parol yangi do'kon ochmaydi, shu do'konning egasini almashtiradi.
+  transferShopId String? @map("transfer_shop_id") @db.Uuid
 
+  @@index([shopId])
   @@map("shop_keys")
+}
+
+/// Boshqaruvning do'kon haqidagi ichki izohi. Sotuvchiga ko'rinmaydi.
+model ShopNote {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  shopId    String   @map("shop_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  text      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([shopId, createdAt])
+  @@map("shop_notes")
 }

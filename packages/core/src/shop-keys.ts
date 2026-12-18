@@ -50,7 +50,7 @@ export function checkKeyPassword(password: string): string {
 const open = { usedAt: null, revokedAt: null } as const;
 
 /** Ikki ochiq taklifga bir xil parol berilsa, kim qaysi do'konga kirishini aniqlab bo'lmaydi. */
-async function assertPasswordFree(db: Tx, password: string, exceptId?: string) {
+export async function assertPasswordFree(db: Tx, password: string, exceptId?: string) {
   const keys = await db.shopKey.findMany({ where: { ...open, ...(exceptId ? { id: { not: exceptId } } : {}) }, select: { passwordHash: true } });
   if (keys.some((k) => checkAdminLogin(password, k.passwordHash))) throw new AppError('err.shopKeyTaken');
 }
@@ -79,7 +79,7 @@ export async function createShopKey(db: PrismaClient, access: Access, input: Sho
 
 export async function listShopKeys(db: Tx, access: Access) {
   requireSuperadmin(access);
-  return db.shopKey.findMany({ orderBy: { createdAt: 'desc' }, take: 100 });
+  return db.shopKey.findMany({ where: { transferShopId: null }, orderBy: { createdAt: 'desc' }, take: 100 });
 }
 
 async function openKey(tx: Tx, id: string): Promise<ShopKey> {
@@ -141,6 +141,26 @@ export async function checkShopKey(db: PrismaClient, userId: string, raw: string
   return { result: 'locked', minutes: Math.ceil(ADMIN_LOCK_MS / 60_000) };
 }
 
+/** Egani almashtirish: yangi ega OWNER bo'ladi, eski ega do'kondan chiqadi. Qolgan xodimlar joyida qoladi. */
+async function transfer(tx: Tx, key: ShopKey, userId: string, policyId: string, now: Date) {
+  const shop = await tx.shop.findUnique({ where: { id: key.transferShopId! } });
+  if (!shop) throw notFound();
+  const oldOwner = shop.ownerId;
+  const { count } = await tx.shopKey.updateMany({ where: { id: key.id, ...open }, data: { usedAt: now, shopId: shop.id } });
+  if (!count) throw new AppError('err.shopKeyClosed', {}, 409);
+  await tx.shopMember.deleteMany({ where: { shopId: shop.id, userId: oldOwner } });
+  const updated = await tx.shop.update({ where: { id: shop.id }, data: { ownerId: userId } });
+  await tx.shopMember.create({ data: { shopId: shop.id, userId, role: 'OWNER' } });
+  await tx.consent.create({ data: { userId, shopId: shop.id, policyId } });
+  await audit(tx, { actorId: userId, action: 'shop.transferByKey', entity: 'shop', entityId: shop.id, before: { ownerId: oldOwner }, after: { ownerId: userId, keyId: key.id } });
+  await enqueue(tx, [oldOwner], { key: 'notify.ownerChanged', params: { name: shop.name } });
+  await enqueue(tx, await staffWith(tx, 'shops.review'), {
+    key: 'notify.shopKeyUsed', params: { name: shop.name, region: { t: regionKey(shop.region) } },
+    buttons: [{ key: 'notify.open', data: `a:shop:${shop.id}` }],
+  });
+  return updated;
+}
+
 /** Ofertaga rozilik bilan do'konni ochadi: tasdiqlangan holat, egasi, asosiy filial va rozilik yozuvi birga yoziladi. */
 export async function redeemShopKey(db: PrismaClient, userId: string, keyId: string, offerVersion: number) {
   const offer = await currentOffer(db);
@@ -151,6 +171,7 @@ export async function redeemShopKey(db: PrismaClient, userId: string, keyId: str
       const key = await openKey(tx, keyId);
       if (await tx.shopMember.findFirst({ where: { userId } })) throw new AppError('err.shopExists');
       const now = new Date();
+      if (key.transferShopId) return transfer(tx, key, userId, offer.id, now);
       const place = { name: key.name, region: key.region, address: key.address, latitude: key.latitude, longitude: key.longitude };
       const shop = await tx.shop.create({
         data: {

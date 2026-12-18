@@ -5,7 +5,7 @@ import { type Bot, InputFile } from 'grammy';
 import * as c from '@kb/contracts';
 import {
   acceptQuote, adminBanners, adminCodes, adminCollections, adSender, answerQuote, AppError, bonusPage, channelPage, closeQuote, type CodeInput, createBundle, createList, createPlatformCode, createQuote,
-  createShopCode, createSource, editPost, findTargets, getBroadcast, getList, listBroadcasts, listSources, listToCart, MAX_FILE_SIZE, myQuotes, parseList, platformStats, postNow, publicCollection, queuePost,
+  createShopCode, createSource, editPost, findTargets, getBroadcast, getList, listBroadcasts, listSources, listToCart, MAX_FILE_SIZE, myQuotes, parseList, platformStats, statRange, lastDays, postNow, publicCollection, queuePost,
   readList, removeBanner, removeBroadcast, removeBundle, removeCollection, requirePermission, saveBanner, saveBroadcast, saveChannel, saveCollection, saveImage, saveList, setAds, setFreeDelivery, setPriceAlerts,
   shopPromos, shopQuotes, shopReport, shopReportExcel, skipPost, startBroadcast, stopBroadcast, storefront, switchPlatformCode, switchShopCode, targetNames, testBroadcast,
 } from '@kb/core';
@@ -265,5 +265,6 @@ export async function registerMarketing(plain: FastifyInstance, deps: Deps, bot:
     return done;
   });
 
-  app.get('/analytics', { schema: { querystring: c.statsQuery, response: { 200: c.platformStats } } }, ({ access, query }) => platformStats(db, access, query.days));
+  app.get('/analytics', { schema: { querystring: c.statsQuery, response: { 200: c.platformStats } } }, ({ access, query }) =>
+    platformStats(db, access, query.period ? statRange(query.period, query.from, query.to) : lastDays(query.days)));
 }

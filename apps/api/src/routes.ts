@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as c from '@kb/contracts';
 import {
-  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
+  type Access, currentOffer, adminLogin, adminLogout, changeShopKeyPassword, checkShopKey, createShopKey, listShopKeys, editShop, listShopNotes, addShopNote, createTransferKey, inspectShop, redeemShopKey, revokeShopKey, approveShop, gateStaff, beginTotp, changeSettings, changeStaff, confirmTotp, createInvite, createSession, dashboard, documentForChat, getSettings, hasTotp, listAudit,
   listOffers, listPublicShops, listShops, listStaff, loadAccess, myShop, notFound, publicShop, publishOffer, readStored, rejectShop,
   requirePermission, resumeShop, saveText, searchTexts, sessionUser, setLanguage, shopCertificate, shopDetails,
   suspendShop, tradeIsOpen, upsertUser, verifyInitData, AppError,
@@ -210,6 +210,21 @@ export function registerRoutes(root: FastifyInstance, deps: Deps, bot: Bot<Ctx>)
       id: k.id, name: k.name, phone: k.phone, region: k.region, address: k.address, taxId: k.taxId, shopId: k.shopId,
       createdAt: k.createdAt.toISOString(), usedAt: k.usedAt?.toISOString() ?? null, revokedAt: k.revokedAt?.toISOString() ?? null,
     });
+    app.put('/shops/:id', { schema: { params: c.idParams, body: c.shopEditBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
+      await editShop(db, access, params.id, body);
+      return done;
+    });
+    app.get('/shops/:id/notes', { schema: { params: c.idParams, response: { 200: c.shopNoteList } } }, ({ access, params }) => listShopNotes(db, access, params.id));
+    app.post('/shops/:id/notes', { schema: { params: c.idParams, body: c.shopNoteBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
+      await addShopNote(db, access, params.id, body.text);
+      return done;
+    });
+    app.post('/shops/:id/transfer', { schema: { params: c.idParams, body: c.shopKeyPasswordBody, response: { 200: c.ok } } }, async ({ access, params, body }) => {
+      await createTransferKey(db, access, params.id, body.password);
+      return done;
+    });
+    app.get('/shops/:id/inspect', { schema: { params: c.idParams, querystring: c.inspectQuery, response: { 200: c.inspectPage } } }, ({ access, params, query }) =>
+      inspectShop(db, access, params.id, query.view, query.page, 20));
     app.get('/shop-keys', { schema: { response: { 200: c.shopKeyList } } }, async ({ access }) => (await listShopKeys(db, access)).map(toKey));
     app.post('/shop-keys', { schema: { body: c.shopKeyBody, response: { 200: c.ok } } }, async ({ access, body }) => {
       await createShopKey(db, access, body);

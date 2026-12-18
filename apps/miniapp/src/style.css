@@ -250,3 +250,4 @@ form.search input[type=search]:not([type=checkbox]) { background: var(--fill); b
 .code { border: 0; background: var(--fill); }
 .skeleton i { border-radius: var(--r); }
 @media (prefers-reduced-motion: reduce) { button, .sections button, summary::after { transition: none; } button:active { transform: none; } }
+.split.wrap { flex-wrap: wrap; gap: 8px; }

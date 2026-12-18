@@ -5,6 +5,7 @@ import {
   AppError, BLOCK_CODES, BOOK_LANGS, COMPLAINT_REASONS, formatSom, GRADES, MAX_RESULTS, normalizeBarcode, OFFER_FILTERS, opensToday, parsePrice, searchKey, SORTS, typoScore,
   base32Decode, base32Encode, decrypt, encrypt, loadConfig, matchTotp, parseHours, parseLocation, parsePhone, parseTaxId, PERMISSIONS,
   REGIONS, REJECT_CODES, ROLE_PRESETS, startOfToday, totpAt, verifyInitData,
+  statRange,
 } from '@kb/core';
 import * as contracts from '@kb/contracts';
 import { permission } from '@kb/contracts';
@@ -142,5 +143,25 @@ describe('kitob maydonlari', () => {
     expect(opensToday(shop, new Date('2026-12-18T13:00:00Z'))).toBe(false);
     expect(opensToday(shop, new Date('2026-12-17T20:00:00Z'))).toBe(true);
     expect(opensToday(shop, new Date('2026-12-17T10:00:00Z'))).toBe(false);
+  });
+});
+
+describe('boshqaruv hisoboti davrlari (Toshkent vaqti)', () => {
+  // 2026-12-18 01:30 Toshkent = 2026-12-17 20:30 UTC
+  const now = new Date('2026-12-17T20:30:00Z');
+  const iso = (r: { from: Date; to: Date }) => [r.from.toISOString(), r.to.toISOString()];
+  it('bugun, kecha, 7 kun, shu oy, o‘tgan oy, ixtiyoriy oraliq', () => {
+    expect(iso(statRange('today', undefined, undefined, now))).toEqual(['2026-12-17T19:00:00.000Z', '2026-12-18T19:00:00.000Z']);
+    expect(iso(statRange('yesterday', undefined, undefined, now))).toEqual(['2026-12-16T19:00:00.000Z', '2026-12-17T19:00:00.000Z']);
+    expect(iso(statRange('7d', undefined, undefined, now))[0]).toBe('2026-12-11T19:00:00.000Z');
+    expect(iso(statRange('month', undefined, undefined, now))[0]).toBe('2026-11-30T19:00:00.000Z');
+    expect(iso(statRange('prevMonth', undefined, undefined, now))).toEqual(['2026-10-31T19:00:00.000Z', '2026-11-30T19:00:00.000Z']);
+    expect(iso(statRange('custom', '2026-12-01', '2026-12-01', now))).toEqual(['2026-11-30T19:00:00.000Z', '2026-12-01T19:00:00.000Z']);
+  });
+  it('noto‘g‘ri oraliq rad etiladi', () => {
+    expect(() => statRange('custom', '2026-12-05', '2026-12-01', now)).toThrow();
+    expect(() => statRange('custom', undefined, '2026-12-01', now)).toThrow();
+    expect(() => statRange('custom', '2024-01-01', '2026-12-01', now)).toThrow();
+    expect(() => statRange('custom', '2026-13-45', '2026-12-01', now)).toThrow();
   });
 });

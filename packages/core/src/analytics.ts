@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient, type Tx } from '@kb/db';
 import type { LangCode } from '@kb/i18n';
 import { type Access, requirePermission } from './access.ts';
 import { cards } from './catalog.ts';
+import { AppError } from './errors.ts';
 import { ownedShop } from './finance.ts';
 import { startOfToday } from './format.ts';
 import { formatSom } from './offers.ts';
@@ -18,29 +19,73 @@ const counted = sql`o.status NOT IN ('REJECTED', 'CANCELLED', 'NOT_TAKEN', 'REFU
 /** Toshkent vaqti bo'yicha kun boshini sanaga aylantiradi. */
 const dayOf = (from: Date) => new Date(from.getTime() + 5 * HOUR).toISOString().slice(0, 10);
 
-export async function platformStats(db: Tx, access: Access, days: number, now = new Date()) {
+/** Boshqaruv hisobotining davrlari. Kun chegarasi Toshkent vaqti bilan. */
+export const STAT_PERIODS = ['today', 'yesterday', '7d', '30d', 'month', 'prevMonth', 'custom'] as const;
+export type StatPeriod = (typeof STAT_PERIODS)[number];
+export interface StatRange { from: Date; to: Date }
+
+const TZ = 5 * HOUR;
+/** "2026-12-01" Toshkent kunining boshi. */
+const dayStart = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - TZ);
+const monthStart = (now: Date, back = 0) => {
+  const local = new Date(now.getTime() + TZ);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() - back, 1) - TZ);
+};
+
+export function statRange(period: StatPeriod, from?: string, to?: string, now = new Date()): StatRange {
+  const today = startOfToday(now);
+  const tomorrow = new Date(today.getTime() + DAY);
+  switch (period) {
+    case 'today': return { from: today, to: tomorrow };
+    case 'yesterday': return { from: new Date(today.getTime() - DAY), to: today };
+    case '7d': return { from: new Date(today.getTime() - 6 * DAY), to: tomorrow };
+    case '30d': return { from: new Date(today.getTime() - 29 * DAY), to: tomorrow };
+    case 'month': return { from: monthStart(now), to: tomorrow };
+    case 'prevMonth': return { from: monthStart(now, 1), to: monthStart(now) };
+    case 'custom': {
+      if (!from || !to || !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) throw new AppError('err.period');
+      const range = { from: dayStart(from), to: new Date(dayStart(to).getTime() + DAY) };
+      if (Number.isNaN(range.from.getTime()) || Number.isNaN(range.to.getTime()) || range.from >= range.to || range.to.getTime() - range.from.getTime() > 400 * DAY) throw new AppError('err.period');
+      return range;
+    }
+  }
+}
+
+/** Oxirgi N kun: eski so'rovlar uchun. */
+export const lastDays = (days: number, now = new Date()): StatRange => ({ from: new Date(startOfToday(now).getTime() - (days - 1) * DAY), to: new Date(startOfToday(now).getTime() + DAY) });
+
+export async function platformStats(db: Tx, access: Access, range: StatRange) {
   requirePermission(access, 'analytics.view');
-  const from = new Date(startOfToday(now).getTime() - (days - 1) * DAY);
-  const [[sum], [repeat], [funnel], [speed], regions, notFound, users] = await Promise.all([
-    db.$queryRaw<{ orders: number; turnover: bigint; buyers: number; shops: number; completed: number }[]>`
-      SELECT count(*)::int AS orders, coalesce(sum(o.total), 0)::bigint AS turnover, count(DISTINCT o.user_id)::int AS buyers, count(DISTINCT o.shop_id)::int AS shops,
-        (count(*) FILTER (WHERE o.status = 'COMPLETED'))::int AS completed FROM orders o WHERE o.created_at >= ${from} AND ${counted}`,
+  const { from, to } = range;
+  const inRange = sql`o.created_at >= ${from} AND o.created_at < ${to}`;
+  const [[sum], [repeat], [funnel], [speed], regions, notFound, users, [money]] = await Promise.all([
+    db.$queryRaw<{ orders: number; turnover: bigint; buyers: number; shops: number; completed: number; cancelled: number }[]>`
+      SELECT (count(*) FILTER (WHERE ${counted}))::int AS orders, coalesce(sum(o.total) FILTER (WHERE ${counted}), 0)::bigint AS turnover,
+        (count(DISTINCT o.user_id) FILTER (WHERE ${counted}))::int AS buyers, (count(DISTINCT o.shop_id) FILTER (WHERE ${counted}))::int AS shops,
+        (count(*) FILTER (WHERE o.status = 'COMPLETED'))::int AS completed, (count(*) FILTER (WHERE NOT (${counted})))::int AS cancelled
+      FROM orders o WHERE ${inRange}`,
     db.$queryRaw<{ again: number }[]>`
-      SELECT count(*)::int AS again FROM (SELECT o.user_id FROM orders o WHERE ${counted} GROUP BY o.user_id HAVING count(DISTINCT o.group_id) > 1 AND max(o.created_at) >= ${from}) x`,
+      SELECT count(*)::int AS again FROM (SELECT o.user_id FROM orders o WHERE ${counted} AND o.created_at < ${to} GROUP BY o.user_id HAVING count(DISTINCT o.group_id) > 1 AND max(o.created_at) >= ${from}) x`,
     db.$queryRaw<{ searches: number; views: number; carts: number; groups: number }[]>`
-      SELECT (SELECT count(*)::int FROM search_logs WHERE created_at >= ${from}) AS searches, coalesce(sum(views), 0)::int AS views, coalesce(sum(carts), 0)::int AS carts,
-        (SELECT count(*)::int FROM order_groups WHERE created_at >= ${from}) AS groups FROM book_stats WHERE day >= ${dayOf(from)}::date`,
+      SELECT (SELECT count(*)::int FROM search_logs WHERE created_at >= ${from} AND created_at < ${to}) AS searches, coalesce(sum(views), 0)::int AS views, coalesce(sum(carts), 0)::int AS carts,
+        (SELECT count(*)::int FROM order_groups WHERE created_at >= ${from} AND created_at < ${to}) AS groups FROM book_stats WHERE day >= ${dayOf(from)}::date AND day < ${dayOf(to)}::date`,
     db.$queryRaw<{ minutes: number | null }[]>`
       SELECT (percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM a.at - o.created_at) / 60))::float AS minutes
-      FROM orders o JOIN LATERAL (SELECT min(h.created_at) AS at FROM order_status_history h WHERE h.order_id = o.id AND h.side = 'shop' AND h.status IN ('ACCEPTED', 'REJECTED')) a ON a.at IS NOT NULL WHERE o.created_at >= ${from}`,
+      FROM orders o JOIN LATERAL (SELECT min(h.created_at) AS at FROM order_status_history h WHERE h.order_id = o.id AND h.side = 'shop' AND h.status IN ('ACCEPTED', 'REJECTED')) a ON a.at IS NOT NULL WHERE ${inRange}`,
     db.$queryRaw<{ region: string; orders: number; turnover: bigint }[]>`
-      SELECT coalesce(o.region, s.region) AS region, count(*)::int AS orders, sum(o.total)::bigint AS turnover FROM orders o JOIN shops s ON s.id = o.shop_id WHERE o.created_at >= ${from} AND ${counted} GROUP BY 1 ORDER BY 3 DESC`,
+      SELECT coalesce(o.region, s.region) AS region, count(*)::int AS orders, sum(o.total)::bigint AS turnover FROM orders o JOIN shops s ON s.id = o.shop_id WHERE ${inRange} AND ${counted} GROUP BY 1 ORDER BY 3 DESC`,
     db.$queryRaw<{ query: string; count: number }[]>`
-      SELECT (array_agg(query ORDER BY id DESC))[1] AS query, count(*)::int AS count FROM search_logs WHERE created_at >= ${from} AND found = 0 GROUP BY key ORDER BY 2 DESC, 1 LIMIT 30`,
-    db.user.count({ where: { createdAt: { gte: from } } }),
+      SELECT (array_agg(query ORDER BY id DESC))[1] AS query, count(*)::int AS count FROM search_logs WHERE created_at >= ${from} AND created_at < ${to} AND found = 0 GROUP BY key ORDER BY 2 DESC, 1 LIMIT 30`,
+    db.user.count({ where: { createdAt: { gte: from, lt: to } } }),
+    // Komissiya: davrda yozilgan yozuvlar yig'indisi (qaytarish va qoplash manfiy). Qarz: muddati qaysi davrda bo'lishidan qat'i nazar, to'lanmagan hisoblar.
+    db.$queryRaw<{ commission: bigint; unpaid: bigint; unpaidCount: number }[]>`
+      SELECT (SELECT coalesce(sum(amount), 0) FROM commission_entries WHERE created_at >= ${from} AND created_at < ${to})::bigint AS commission,
+        (SELECT coalesce(sum(amount), 0) FROM invoices WHERE status = 'ISSUED')::bigint AS unpaid, (SELECT count(*) FROM invoices WHERE status = 'ISSUED')::int AS "unpaidCount"`,
   ]);
   return {
+    from: dayOf(from), to: dayOf(new Date(to.getTime() - DAY)),
     orders: sum!.orders, turnover: Number(sum!.turnover), average: sum!.orders ? Math.round(Number(sum!.turnover) / sum!.orders) : 0, buyers: sum!.buyers, shops: sum!.shops, users,
+    completed: sum!.completed, cancelled: sum!.cancelled, commission: Number(money!.commission), unpaid: Number(money!.unpaid), unpaidCount: money!.unpaidCount,
     repeat: sum!.buyers ? Math.round((repeat!.again / sum!.buyers) * 100) : 0, answerMinutes: speed!.minutes === null ? null : Math.round(speed!.minutes),
     funnel: { searches: funnel!.searches, views: funnel!.views, carts: funnel!.carts, orders: funnel!.groups, completed: sum!.completed },
     regions: regions.map((r) => ({ ...r, turnover: Number(r.turnover) })), notFound,

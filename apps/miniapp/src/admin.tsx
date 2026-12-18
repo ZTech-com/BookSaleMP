@@ -16,6 +16,7 @@ const People = lazy(() => import('./admin-people.tsx').then((x) => ({
   default: ({ page, arg, go }: { page: string; arg: string | undefined; go: Go }) => (page === 'user' ? <x.UserPage id={arg!} go={go} /> : page === 'signals' ? <x.SignalsPage go={go} /> : <x.UsersPage go={go} />),
 })));
 const ShopKeys = lazy(() => import('./admin-keys.tsx'));
+const ShopTools = lazy(() => import('./admin-shop.tsx'));
 const Metrics = lazy(() => import('./admin-people.tsx').then((x) => ({ default: x.ShopMetricsPanel })));
 
 interface Props {
@@ -171,6 +172,7 @@ function ShopPage({ id, me }: { id: string; me: Me }) {
               <Reveal label={t('adm.fin.commissionSet')}>{(close) => <Commission shop={s} busy={action.busy} close={close} send={(b) => send('commission', b)} />}</Reveal>
             </>
           )}
+          {s.status !== 'PENDING' && <Suspense fallback={null}><ShopTools shop={s} superadmin={me.isSuperadmin} reload={state.reload} /></Suspense>}
           <h2>{t('adm.history')}</h2>
           <AuditList items={s.history} />
         </>

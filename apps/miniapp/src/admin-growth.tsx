@@ -374,17 +374,32 @@ function PlatformCode({ promo, reload }: { promo: PromoCode; reload(): void }) {
 
 // ---------- Analitika ----------
 
+const STAT_PERIODS = ['today', 'yesterday', '7d', '30d', 'month', 'prevMonth', 'custom'] as const;
+
 function Analytics() {
-  const [days, setDays] = useState('30');
+  const [period, setPeriod] = useState<string>('30d');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const custom = period === 'custom';
+  const ready = !custom || (from && to);
   return (
     <>
       <h1>{t('adm.tab.analytics')}</h1>
-      <Select label={t('money.period')} value={days} onChange={setDays} options={['1', '7', '30', '90'].map((d) => [d, t('adm.days', { count: d })])} />
-      <Loaded state={useLoad<PlatformStats>(`/admin/analytics?days=${days}`, true)}>
+      <Select label={t('money.period')} value={period} onChange={setPeriod} options={STAT_PERIODS.map((p) => [p, t(`adm.period.${p}`)])} />
+      {custom && (
+        <div className="pair">
+          <label className="field"><span>{t('adm.from')}</span><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+          <label className="field"><span>{t('adm.to')}</span><input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        </div>
+      )}
+      {ready && <Loaded state={useLoad<PlatformStats>(`/admin/analytics?period=${period}${custom ? `&from=${from}&to=${to}` : ''}`, true)}>
         {(s) => (
           <>
+            <p className="muted">{s.from === s.to ? s.from : `${s.from} — ${s.to}`}</p>
             <Facts rows={[
-              [t('adm.turnover'), <b key="t" className="price">{money(s.turnover)}</b>], [t('app.ordersCount'), s.orders], [t('app.average'), money(s.average)], [t('adm.buyers'), s.buyers], [t('adm.activeShops'), s.shops], [t('adm.newUsers'), s.users],
+              [t('adm.turnover'), <b key="t" className="price">{money(s.turnover)}</b>], [t('adm.commission'), money(s.commission)],
+              [t('app.ordersCount'), s.orders], [t('adm.completed'), s.completed], [t('adm.cancelled'), s.cancelled],
+              [t('adm.unpaid'), `${money(s.unpaid)} · ${s.unpaidCount}`], [t('app.average'), money(s.average)], [t('adm.buyers'), s.buyers], [t('adm.activeShops'), s.shops], [t('adm.newUsers'), s.users],
               [t('adm.repeat'), `${s.repeat}%`], [t('adm.answerSpeed'), s.answerMinutes === null ? '—' : t('adm.minutes', { count: s.answerMinutes })],
             ]} />
             <h2>{t('adm.funnel')}</h2>
@@ -395,7 +410,7 @@ function Analytics() {
             {s.notFound.length === 0 ? <p className="empty">{t('app.empty')}</p> : <Facts rows={s.notFound.map((n) => [n.query, n.count])} />}
           </>
         )}
-      </Loaded>
+      </Loaded>}
     </>
   );
 }

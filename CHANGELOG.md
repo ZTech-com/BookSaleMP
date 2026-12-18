@@ -2,6 +2,10 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Superadmin markazi (C bosqich, 1-qism):
+  - Analitika davri: bugun, kecha, 7 kun, 30 kun, shu oy, o'tgan oy, ixtiyoriy sana (Toshkent vaqti). Yangi raqamlar: platforma komissiyasi, yakunlangan, bekor/rad etilgan, to'lanmagan hisoblar.
+  - Do'kon sahifasida: ma'lumotni tahrirlash (asosiy filial ham yangilanadi, egaga xabar boradi), ichki izohlar (sotuvchiga ko'rinmaydi), egani parol bilan almashtirish (eski ega chiqadi, kitob/buyurtma/xodimlar joyida), do'kon ichini faqat ko'rish (har ochilish jurnalga yoziladi, ekranda ogohlantirish).
+  - Migratsiya `20261231090000_shop_admin`: `shop_notes` jadvali, `shop_keys.transfer_shop_id`. Faqat qo'shimcha; RLS, grant va triggerlarga tegmaydi.
 - Do'konlar izolyatsiyasi testi (`tests/isolation.test.ts`): A do'kon egasi va B do'kon xodimi bir-birining kitobi, buyurtmasi, xaridori, moliyasi, qoldig'i, hujjati, filiali, API kaliti va xodimlariga URL dagi ID orqali ham kira olmaydi. Superadmin ikkalasini ko'radi. Teshik topilmadi.
 
 - Superadmin do'konni o'zi ochadi: Boshqaruv → "➕ Yangi do'kon ochish" (nom, telefon, hudud, manzil, xaritadagi joy, ish vaqti, STIR, parol). Sotuvchi botda "Kitob sotaman" → "🔑 Parol bilan kirish" yoki ilovada parolni yozadi, ofertaga rozi bo'ladi va do'kon darhol tasdiqlangan holda ochiladi (egasi, asosiy filial, rozilik yozuvi, jurnal, superadminga xabar).

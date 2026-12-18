@@ -265,6 +265,21 @@ try {
     await sees('Sotuvchi kutilmoqda');
     await look('9d-dokon-tayyor');
   });
+  await step('boshqaruv: do‘kon ichini faqat ko‘radi, ichki izoh yozadi, tahrir va egani almashtirish bor', async () => {
+    await open('admin/shops');
+    await click('Asaxiy burchagi');
+    await click('Do‘kon ichini ko‘rish');
+    await click('Xodimlar');
+    await sees('Faqat ko‘rish rejimi');
+    await sees('Egasi');
+    await click('Ichki izohlar');
+    await fill('Izoh', 'Hujjatini yangilashni so‘rash kerak');
+    await click('Izoh qo‘shish');
+    await sees('Hujjatini yangilashni so‘rash kerak');
+    await sees('Ma’lumotni tahrirlash');
+    await sees('Egani almashtirish');
+    await look('9e-dokon-boshqaruvi');
+  });
   await step('boshqaruv: yangi kitoblar birdan tasdiqlanadi, karta, birlashtirish, bo‘limlar', async () => {
     await open('admin');
     await sees('Katalogdagi kitoblar');
@@ -531,6 +546,7 @@ try {
     await look('52-platforma-kodi');
     await open('admin/analytics');
     await sees('Qidiruvdan xaridgacha');
+    await sees('Platforma komissiyasi');
     await look('53-analitika');
     await open('admin/settings');
     await sees('Bonus dasturi');

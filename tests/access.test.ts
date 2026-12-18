@@ -37,6 +37,8 @@ const ADMIN_ROUTES: [string, string, unknown?][] = [
   ['POST', `/api/admin/users/${ID}/export`, {}], ['GET', '/api/admin/signals?page=0'], ['POST', `/api/admin/signals/${ID}/seen`],
   ['GET', `/api/admin/shops/${ID}/metrics`], ['GET', '/api/admin/ai'],
   ['GET', '/api/admin/shop-keys'], ['POST', '/api/admin/shop-keys', {}], ['POST', `/api/admin/shop-keys/${ID}/password`, { password: 'x' }], ['POST', `/api/admin/shop-keys/${ID}/revoke`],
+  ['PUT', `/api/admin/shops/${ID}`, {}], ['GET', `/api/admin/shops/${ID}/notes`], ['POST', `/api/admin/shops/${ID}/notes`, { text: 'x' }], ['POST', `/api/admin/shops/${ID}/transfer`, { password: 'x' }],
+  ['GET', `/api/admin/shops/${ID}/inspect?view=offers`],
 ];
 
 /** Har kod bir marta ishlaydi, shuning uchun test oldingi va keyingi oraliq kodlaridan ham foydalanadi. */

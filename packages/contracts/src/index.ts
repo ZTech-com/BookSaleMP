@@ -74,6 +74,11 @@ export const shopKeyBody = z.object({
   name: z.string().max(200), phone: z.string().max(40), region: z.string().max(4), address: z.string().max(400), location: z.string().max(500),
   hours: z.string().max(20), days: z.string().max(10), taxId: z.string().max(30), password: z.string().max(100),
 });
+export const shopEditBody = shopKeyBody.omit({ password: true });
+export const shopNoteBody = z.object({ text: z.string().max(1000) });
+export const shopNoteList = z.array(z.object({ id: z.string(), text: z.string(), author: z.string(), createdAt: z.iso.datetime() }));
+export const inspectQuery = z.object({ view: z.enum(['offers', 'orders', 'team']), page: z.coerce.number().int().min(0).max(10_000).default(0) });
+export const inspectPage = z.object({ total: z.number(), items: z.array(z.object({ id: z.string(), title: z.string(), line: z.string(), qty: z.number(), at: z.string() })) });
 export const shopKeyPasswordBody = z.object({ password: z.string().max(100) });
 export const shopKeyItem = z.object({
   id: z.string(), name: z.string(), phone: z.string(), region: z.string(), address: z.string(), taxId: z.string(),

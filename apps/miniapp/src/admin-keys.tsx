@@ -7,7 +7,7 @@ import type { Go } from './main.tsx';
 import { Field, formatDateTime, Loaded, Problem } from './ui.tsx';
 
 /** O'qish va aytish oson parol: o'xshash belgilar (0/O, 1/l/I) yo'q. */
-function newPassword() {
+export function newPassword() {
   const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
   const bytes = crypto.getRandomValues(new Uint8Array(10));
   return [...bytes].map((b) => abc[b % abc.length]).join('');

@@ -110,8 +110,13 @@ export const sourceList = z.array(z.object({
   id, code: z.string(), name: z.string(), target: z.string(), targetName: z.string(), url: z.string(), clicks: z.number(), users: z.number(), buyers: z.number(), orders: z.number(), turnover: z.number(),
 }));
 
-export const statsQuery = z.object({ days: z.coerce.number().pipe(z.union([z.literal(1), z.literal(7), z.literal(30), z.literal(90)])).default(30) });
+export const statsQuery = z.object({
+  days: z.coerce.number().pipe(z.union([z.literal(1), z.literal(7), z.literal(30), z.literal(90)])).default(30),
+  period: z.enum(['today', 'yesterday', '7d', '30d', 'month', 'prevMonth', 'custom']).optional(),
+  from: z.string().max(10).optional(), to: z.string().max(10).optional(),
+});
 export const platformStats = z.object({
+  from: z.string(), to: z.string(), completed: z.number(), cancelled: z.number(), commission: z.number(), unpaid: z.number(), unpaidCount: z.number(),
   orders: z.number(), turnover: z.number(), average: z.number(), buyers: z.number(), shops: z.number(), users: z.number(), repeat: z.number(), answerMinutes: z.number().nullable(),
   funnel: z.object({ searches: z.number(), views: z.number(), carts: z.number(), orders: z.number(), completed: z.number() }),
   regions: z.array(z.object({ region: z.string(), orders: z.number(), turnover: z.number() })), notFound: z.array(z.object({ query: z.string(), count: z.number() })),
