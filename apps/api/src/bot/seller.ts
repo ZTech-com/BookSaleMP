@@ -12,7 +12,8 @@ import { shopGrowthCallback } from './growth.ts';
 import { publicShopText } from './menus.ts';
 import { appButton, btn, dropMenu, remember, removeReplyKeyboard, render, type Row } from './ui.ts';
 
-const switchRow = (ctx: Ctx): Row => [btn(t(ctx, 'btn.switch'), 'sw'), btn(t(ctx, 'btn.lang'), 'lang')];
+/** Bosh ekran oxiri: xaridorga to'g'ridan-to'g'ri o'tish va Menyu (unda til va Superadmin). */
+const switchRow = (ctx: Ctx): Row => [btn(t(ctx, 'switch.toBuyer'), 'sec:buyer'), btn(t(ctx, 'btn.switch'), 'sw')];
 
 export async function sellerHome(ctx: Ctx) {
   const { db } = ctx.deps;

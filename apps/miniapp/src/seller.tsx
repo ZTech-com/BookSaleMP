@@ -66,26 +66,32 @@ function Offers({ shop, owner, trade, go }: { shop: OwnShop; owner: boolean; tra
     <>
       <h1>{shop.name}</h1>
       {shop.status !== 'APPROVED' && <p className="alert">{t(`status.${shop.status}`)}{shop.status === 'SUSPENDED' && shop.statusNote && `: ${shop.statusNote}`}</p>}
+      {/* Har kuni kerakli 3 ta amal ko'rinib turadi, qolgani "Ko'proq" ichida: ekran tugma devoriga aylanmaydi. */}
       {shop.status !== 'SUSPENDED' && (
         <div className="actions">
           <button className="primary" onClick={() => go('seller/add')}>{t('seller.add')}</button>
-          <button onClick={() => go('seller/import')}>{t('app.importExcel')}</button>
+          {shop.status === 'APPROVED' && trade && <button onClick={() => go('seller/orders')}>{t('app.orders')}</button>}
+          {shop.status === 'APPROVED' && <button onClick={() => go('seller/sale')}>{t('seller.sale')}</button>}
         </div>
       )}
-      {shop.status === 'APPROVED' && (
-        <div className="actions">
-          {trade && <button onClick={() => go('seller/orders')}>{t('app.orders')}</button>}
-          {trade && <button onClick={() => go('seller/requests')}>{t('app.requests')}</button>}
-          <button onClick={() => go('seller/sale')}>{t('seller.sale')}</button>
-          {trade && owner && <button onClick={() => go('seller/money')}>{t('app.money')}</button>}
-          {trade && owner && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
-          {trade && owner && <button onClick={() => go('seller/promos')}>{t('app.promos')}</button>}
-          <button onClick={() => go('seller/channel')}>{t('app.channel')}</button>
-          {trade && <button onClick={() => go('seller/quotes')}>{t('app.quotes')}</button>}
-          <button onClick={() => go('seller/branches')}>{t('branch.manage')}</button>
-          {owner && <button onClick={() => go('seller/team')}>{t('team.manage')}</button>}
-          {owner && <button onClick={() => go('seller/api')}>{t('api.manage')}</button>}
-        </div>
+      {shop.status !== 'SUSPENDED' && (
+        <details className="panel more">
+          <summary>{t('app.more')}</summary>
+          <div className="actions">
+            <button onClick={() => go('seller/import')}>{t('app.importExcel')}</button>
+            {shop.status === 'APPROVED' && <>
+              {trade && <button onClick={() => go('seller/requests')}>{t('app.requests')}</button>}
+              {trade && owner && <button onClick={() => go('seller/money')}>{t('app.money')}</button>}
+              {trade && owner && <button onClick={() => go('seller/report')}>{t('app.report')}</button>}
+              {trade && owner && <button onClick={() => go('seller/promos')}>{t('app.promos')}</button>}
+              <button onClick={() => go('seller/channel')}>{t('app.channel')}</button>
+              {trade && <button onClick={() => go('seller/quotes')}>{t('app.quotes')}</button>}
+              <button onClick={() => go('seller/branches')}>{t('branch.manage')}</button>
+              {owner && <button onClick={() => go('seller/team')}>{t('team.manage')}</button>}
+              {owner && <button onClick={() => go('seller/api')}>{t('api.manage')}</button>}
+            </>}
+          </div>
+        </details>
       )}
       <input type="search" aria-label={t('app.findBook')} placeholder={t('app.findBook')} maxLength={120} value={f.q} onChange={(e) => set({ q: e.target.value })} />
       <Select label={t('field.status')} value={f.filter} onChange={(v) => set({ filter: v as OfferFilter })} options={OFFER_FILTER_LIST.map((x) => [x, t(`offers.${x}`)])} />

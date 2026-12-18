@@ -51,7 +51,7 @@ async function buyerHome(ctx: Ctx) {
     trade ? [btn(t(ctx, 'buyer.request'), 'o:ask'), btn(t(ctx, 'buyer.orders'), 'o:lb:0')] : [],
     [appButton(ctx, 'buyer')],
     [ai && { ...ai, text: t(ctx, 'ai.open') }],
-    [btn(t(ctx, 'btn.switch'), 'sw'), btn(t(ctx, 'btn.lang'), 'lang')],
+    [btn(t(ctx, 'switch.toSeller'), 'sec:seller'), btn(t(ctx, 'btn.switch'), 'sw')],
   ]);
 }
 

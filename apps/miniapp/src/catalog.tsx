@@ -40,8 +40,9 @@ const query = (f: Filter, q: string) => {
   return `/books?${params}`;
 };
 
-function CartButton({ go }: { go: Go }) {
+function CartButton({ go, plain }: { go: Go; plain?: boolean }) {
   const { data } = useLoad<{ count: number }>('/cart/count', true);
+  if (plain) return data?.count ? <div className="actions"><button onClick={() => go('buyer/cart')}>🛒 {t('cart.inCart', { count: data.count })}</button></div> : null;
   return <Tile text={data?.count ? `🛒 ${t('cart.inCart', { count: data.count })}` : t('buyer.cart')} onClick={() => go('buyer/cart')} />;
 }
 
@@ -134,7 +135,7 @@ function Book({ id, me, go }: { id: string; me: Me; go: Go }) {
         <>
           {b.coverImageId && <img className="hero" src={imageUrl(b.coverImageId, 'm')} alt={b.title} />}
           <div><h1>{b.title}</h1><p className="muted">{b.authors.join(', ')}</p>{b.rating !== null && <p>{t('app.rating', { rating: b.rating.toFixed(1), count: b.reviewCount })}</p>}</div>
-          {me.trade && <div className="actions"><CartButton go={go} /></div>}
+          {me.trade && <CartButton go={go} plain />}
           <div className="actions">
             <button disabled={busy} aria-pressed={b.favorite} onClick={() => run(async () => {
               await api(`/books/${b.id}/favorite`, 'PUT', { on: !b.favorite });

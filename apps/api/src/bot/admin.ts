@@ -29,7 +29,7 @@ export async function adminHome(ctx: Ctx) {
     [can.has('shops.view') && btn(t(ctx, 'admin.shops'), 'a:shops:0'), can.has('audit.view') && btn(t(ctx, 'admin.audit'), 'a:audit:0')],
     [can.has('books.review') && btn(t(ctx, 'mod.books', { count: d.pendingBooks }), 'a:bks:0'), can.has('books.review') && btn(t(ctx, 'mod.complaints', { count: d.complaints }), 'a:cpl:0')],
     [appButton(ctx, 'admin')],
-    [btn(t(ctx, 'btn.switch'), 'sw'), btn(t(ctx, 'btn.lang'), 'lang')],
+    [btn(t(ctx, 'btn.switch'), 'sw')],
     [loginRequired(ctx) && btn(t(ctx, 'login.logout'), 'a:logout')],
   ]);
 }

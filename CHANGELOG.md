@@ -2,6 +2,10 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Chat: bosh ekranlar pastida endi "🏷 Men sotuvchiman" / "🛍 Men xaridorman" (to'g'ridan-to'g'ri o'tish) va "☰ Menyu" (til va Superadmin shu yerda). Har ekrandagi "🌐 Til" olib tashlandi: til Menyu va /lang orqali almashadi.
+- Ilova: sotuvchi bosh sahifasida 13 ta tugma o'rniga 3 ta asosiy (Kitob qo'shish, Buyurtmalar, Tez sotuv) va "Ko'proq imkoniyatlar" paneli. Hech bir imkoniyat o'chirilmadi, faqat yig'ildi.
+- Ilova: kitob kartasidagi savat tugmasi faqat savatda narsa bo'lsa chiqadi ("🛒 Savatda: N").
+
 - Ilova bosh sahifasi qayta yasaldi: "Kitob olaman / Kitob sotaman" bitta rangli almashtirgich; 🔍 belgili qidiruv; Sevimlilar, Do'konlar, Savat, Buyurtmalar, Profil katta belgili bir qator tugma; Bo'lim va Saralash "Filtr" ichiga yig'ildi; Superadmin burchakda kichik yozuv. Katalog bo'sh bo'lsa, filtrlar o'rniga "Hozircha kitoblar yo'q" va "Kitob sotaman" tugmasi chiqadi.
 - `tests/preview.ts`: `EMPTY=1` endigina ochilgan, kitobsiz bozorni ko'rsatadi.
 

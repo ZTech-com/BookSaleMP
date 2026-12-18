@@ -225,6 +225,8 @@ try {
   });
   await step('sotuvchi: Excel namunasi tekshiriladi', async () => {
     await open('seller');
+    await click('Ko‘proq imkoniyatlar');
+    await look('16b-koproq');
     await click('Excel yoki CSV');
     await until('fayl maydoni', () => run("Boolean(document.querySelector('input[type=file]'))"));
     await attach('input[type=file]', path.join(import.meta.dirname, '../apps/api/assets/namuna.xlsx'));
@@ -520,6 +522,7 @@ try {
   await step('6-bosqich: jamoa, filial, filialdan sotish, API kaliti, AI yashirin, foydalanuvchilar, signallar', async () => {
     const pick = (label: string, value: string) => run(`(() => { const s = [...document.querySelectorAll('label.field')].find((x) => x.innerText.includes(${q(label)})).querySelector('select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, ${q(value)}); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await open('seller');
+    await click('Ko‘proq imkoniyatlar');
     await click('Jamoa');
     await sees('Menejer taklif qilish');
     await click('Sotuvchi taklif qilish');
