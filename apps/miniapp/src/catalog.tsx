@@ -11,7 +11,7 @@ import { Actions, BookList, Cover, Facts, Field, formatDateTime, hours, imageUrl
 const Trade = lazy(() => import('./trade.tsx'));
 const AiPage = lazy(() => import('./expand.tsx').then((x) => ({ default: x.AiPage })));
 
-export function Buyer({ path, me, go }: { path: string[]; me: Me; go: Go }) {
+export function Buyer({ path, me, go, sell }: { path: string[]; me: Me; go: Go; sell(): void }) {
   const [page, id] = path;
   switch (page) {
     case 'cart': case 'orders': case 'order': case 'requests': case 'profile': case 'school': case 'list': case 'quotes': return <Trade path={path} me={me} go={go} />;
@@ -22,7 +22,7 @@ export function Buyer({ path, me, go }: { path: string[]; me: Me; go: Go }) {
     case 'shop': return <Shop id={id!} go={go} />;
     case 'ai': return <Suspense fallback={null}><AiPage go={go} /></Suspense>;
     case 'sorting': return <><h1>{t('app.howSorted')}</h1>{t('app.howSortedText').split('\n\n').map((p) => <p key={p}>{p}</p>)}</>;
-    default: return <Search trade={me.trade} go={go} />;
+    default: return <Search trade={me.trade} go={go} sell={sell} />;
   }
 }
 
@@ -42,10 +42,16 @@ const query = (f: Filter, q: string) => {
 
 function CartButton({ go }: { go: Go }) {
   const { data } = useLoad<{ count: number }>('/cart/count', true);
-  return <button onClick={() => go('buyer/cart')}>{data?.count ? t('cart.inCart', { count: data.count }) : t('buyer.cart')}</button>;
+  return <Tile text={data?.count ? `🛒 ${t('cart.inCart', { count: data.count })}` : t('buyer.cart')} onClick={() => go('buyer/cart')} />;
 }
 
-function Search({ trade, go }: { trade: boolean; go: Go }) {
+/** Bosh sahifadagi katta belgili tugma: matn boshidagi emoji yuqoriga, yozuv pastga. */
+function Tile({ text, onClick }: { text: string; onClick(): void }) {
+  const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*(.+)$/u.exec(text);
+  return <button className="tile" onClick={onClick}>{m ? <><span aria-hidden="true">{m[1]}</span>{m[2]}</> : text}</button>;
+}
+
+function Search({ trade, go, sell }: { trade: boolean; go: Go; sell(): void }) {
   const [f, setF] = useRemembered<Filter>('search', empty);
   const q = useDebounced(f.q);
   const categories = useLoad<Category[]>('/categories', true);
@@ -53,31 +59,42 @@ function Search({ trade, go }: { trade: boolean; go: Go }) {
   const state = useLoad<BookPage>(url, true);
   const set = (patch: Partial<Filter>) => setF({ ...f, page: 0, ...patch });
   const on = [f.lang, f.script, f.condition, f.region, f.min, f.max, f.today].filter(Boolean).length;
+  const browsing = !f.q.trim() && !f.category && !on && f.page === 0;
+  /** Katalog butunlay bo'sh: filtr va saralash keraksiz, nima uchun bo'shligini aytamiz. */
+  const bare = browsing && state.data?.total === 0;
   return (
     <>
-      <form role="search" onSubmit={(e) => {
+      <form role="search" className="search" onSubmit={(e) => {
         e.preventDefault();
         (document.activeElement as HTMLElement | null)?.blur();
         if (f.q.trim()) void api(`${query({ ...f, page: 0 }, f.q.trim())}&submitted=true`).catch(() => {});
       }}>
         <input type="search" enterKeyHint="search" aria-label={t('app.search')} placeholder={t('app.search')} maxLength={120} value={f.q} onChange={(e) => set({ q: e.target.value })} />
       </form>
-      <div className="actions">
-        <button onClick={() => go('buyer/favorites')}>{t('buyer.favorites')}</button>
-        <button onClick={() => go('buyer/shops')}>{t('buyer.shops')}</button>
+      <nav className="tiles">
+        <Tile text={t('buyer.favorites')} onClick={() => go('buyer/favorites')} />
+        <Tile text={t('buyer.shops')} onClick={() => go('buyer/shops')} />
         {trade && <CartButton go={go} />}
-        {features.ai && <button onClick={() => go('buyer/ai')}>{t('ai.open')}</button>}
-        {trade && <button onClick={() => go('buyer/orders')}>{t('buyer.orders')}</button>}
-        <button onClick={() => go('buyer/profile')}>{t('buyer.profile')}</button>
-      </div>
-      {!f.q.trim() && !f.category && !on && f.page === 0 && <Showcase go={go} />}
-      <div className="pair">
-        <Select label={t('app.category')} value={f.category} onChange={(category) => set({ category })} any={t('offers.all')}
-          options={(categories.data ?? []).map((c) => [c.id, c.name] as const)} />
-        <Select label={t('app.sort')} value={f.sort} onChange={(sort) => set({ sort })} options={SORT_LIST.map((s) => [s, t(`app.sort.${s}`)])} />
-      </div>
+        {trade && <Tile text={t('buyer.orders')} onClick={() => go('buyer/orders')} />}
+        {features.ai && <Tile text={t('ai.open')} onClick={() => go('buyer/ai')} />}
+        <Tile text={t('buyer.profile')} onClick={() => go('buyer/profile')} />
+      </nav>
+      {browsing && <Showcase go={go} />}
+      {bare ? (
+        <div className="shelf">
+          <b aria-hidden="true">📚</b>
+          <h2>{t('app.shelfEmpty')}</h2>
+          <p className="muted">{t('app.shelfEmptyText')}</p>
+          <button className="primary" onClick={sell}>{t('section.seller')}</button>
+        </div>
+      ) : (
       <details className="panel">
-        <summary>{on ? t('app.filtersOn', { count: on }) : t('app.filters')}</summary>
+        <summary>{on || f.category ? t('app.filtersOn', { count: on + (f.category ? 1 : 0) }) : t('app.filters')}</summary>
+        <div className="pair">
+          <Select label={t('app.category')} value={f.category} onChange={(category) => set({ category })} any={t('offers.all')}
+            options={(categories.data ?? []).map((c) => [c.id, c.name] as const)} />
+          <Select label={t('app.sort')} value={f.sort} onChange={(sort) => set({ sort })} options={SORT_LIST.map((s) => [s, t(`app.sort.${s}`)])} />
+        </div>
         <Select label={t('app.lang')} value={f.lang} onChange={(lang) => set({ lang })} any={t('app.any')} options={LANG_LIST.map((l) => [l, t(`blang.${l}`)])} />
         <Select label={t('app.script')} value={f.script} onChange={(script) => set({ script })} any={t('app.any')} options={SCRIPT_LIST.map((s) => [s, t(`bscript.${s}`)])} />
         <Select label={t('app.condition')} value={f.condition} onChange={(condition) => set({ condition })} any={t('app.any')} options={[['NEW', t('cond.NEW')], ['USED', t('cond.USED')]]} />
@@ -87,9 +104,10 @@ function Search({ trade, go }: { trade: boolean; go: Go }) {
           <PriceInput label={t('app.priceMax')} value={f.max} onChange={(max) => set({ max })} />
         </div>
         <label className="check"><input type="checkbox" checked={f.today} onChange={(e) => set({ today: e.target.checked })} />{t('app.today')}</label>
-        {on > 0 && <button onClick={() => setF({ ...empty, q: f.q, category: f.category, sort: f.sort })}>{t('app.clear')}</button>}
+        {(on > 0 || f.category) && <button onClick={() => setF({ ...empty, q: f.q, sort: f.sort })}>{t('app.clear')}</button>}
       </details>
-      <Loaded state={state}>
+      )}
+      {!bare && <Loaded state={state}>
         {({ items, total, similar }) => (
           <>
             <p className="muted" role="status">{total >= MAX_RESULTS ? t('app.foundMany', { count: MAX_RESULTS }) : total ? t('app.found', { count: total }) : t('app.noResult')}</p>
@@ -97,10 +115,10 @@ function Search({ trade, go }: { trade: boolean; go: Go }) {
             {trade && !total && <button className="primary" onClick={() => go('buyer/requests')}>{t('buyer.request')}</button>}
             <Pager page={f.page} total={total} go={(page) => { set({ page }); window.scrollTo(0, 0); }} />
             {similar.length > 0 && <><h2>{t('app.similar')}</h2><BookList items={similar} open={(b) => go(`buyer/book/${b.id}`)} /></>}
-            <button className="quiet link" onClick={() => go('buyer/sorting')}>{t('app.howSorted')}</button>
+            {total > 0 && <button className="quiet link" onClick={() => go('buyer/sorting')}>{t('app.howSorted')}</button>}
           </>
         )}
-      </Loaded>
+      </Loaded>}
     </>
   );
 }

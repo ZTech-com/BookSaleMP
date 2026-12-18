@@ -38,6 +38,8 @@ for (const [i, name] of names.entries()) {
 await seedCatalog();
 if (process.env.TRADE !== '0') await seedTrade();
 if (process.env.TRADE !== '0') await seedGrowth();
+// EMPTY=1: endigina ishga tushgan bozor ko'rinishi, sotuvda kitob yo'q.
+if (process.env.EMPTY === '1') await db.shop.updateMany({ data: { status: 'PENDING' } });
 await beat(db, 'worker');
 
 /** Muqovalar shu yerda chiziladi, hech kimning rasmi ishlatilmaydi. */

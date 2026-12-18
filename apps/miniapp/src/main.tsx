@@ -72,7 +72,7 @@ function App() {
   return (
     <>
       <header>
-        {me.brand.brandLogo && <img src={me.brand.brandLogo} alt="" width="32" height="32" />}
+        {me.brand.brandLogo ? <img src={me.brand.brandLogo} alt="" width="32" height="32" /> : <span className="mark" aria-hidden="true">📚</span>}
         <strong>{me.brand.brandName}</strong>
         {corner && (
           <button className="corner" aria-current={section === 'admin' || section === 'login' ? 'page' : undefined} onClick={() => open(me.isStaff ? 'admin' : 'login')}>
@@ -91,7 +91,7 @@ function App() {
           {section === 'admin' && me.isStaff ? <><Admin me={me} path={rest} go={go} back={back} refresh={start} />{me.adminGate && rest.length === 0 && <Logout done={async () => { await start(); open('buyer'); }} />}</>
             : section === 'login' || (section === 'admin' && me.adminGate) ? <AdminLogin done={async () => { await start(); open('admin'); }} />
             : section === 'seller' ? <Seller shop={me.shop} role={me.role} trade={me.trade} path={rest} go={go} back={back} />
-            : <Buyer path={rest} me={me} go={go} />}
+            : <Buyer path={rest} me={me} go={go} sell={() => open('seller')} />}
         </Suspense>
       </main>
     </>

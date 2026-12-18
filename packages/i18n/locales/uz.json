@@ -460,6 +460,8 @@
   "app.found": "Topildi: {count}",
   "app.foundMany": "{count} tadan ko‘p kitob topildi",
   "app.noResult": "Bunday kitob hozir sotuvda yo‘q.",
+  "app.shelfEmpty": "Hozircha kitoblar yo‘q",
+  "app.shelfEmptyText": "Do‘konlar kitob qo‘shishi bilan ular shu yerda chiqadi. Kitob sotasizmi? Do‘koningizni ulang, xaridorlar kitoblaringizni shu yerda topadi.",
   "app.similar": "O‘xshash kitoblar",
   "app.howSorted": "Natijalar qanday saralanadi",
   "app.howSortedText": "Qidiruvda avval nomi aynan mos kitoblar, keyin shu so‘z bilan boshlanadiganlari, oxirida qolganlari chiqadi. Qidiruvsiz ro‘yxatda avval yangi qo‘shilgan kitoblar turadi.\n\nKitob kartasida do‘konlar narx bo‘yicha turadi: arzoni yuqorida. Qoldig‘ini 30 kundan beri tasdiqlamagan do‘konlar ro‘yxat oxiriga tushadi.\n\nBosh sahifadagi to‘plamlarni platforma tahririyati tuzadi. Pullik joy yonida «Reklama» deb yoziladi. Reklama qidiruv natijasiga ta’sir qilmaydi.",

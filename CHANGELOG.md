@@ -2,6 +2,9 @@
 
 ## Keyingi versiya (chiqarilmagan)
 
+- Ilova bosh sahifasi qayta yasaldi: "Kitob olaman / Kitob sotaman" bitta rangli almashtirgich; 🔍 belgili qidiruv; Sevimlilar, Do'konlar, Savat, Buyurtmalar, Profil katta belgili bir qator tugma; Bo'lim va Saralash "Filtr" ichiga yig'ildi; Superadmin burchakda kichik yozuv. Katalog bo'sh bo'lsa, filtrlar o'rniga "Hozircha kitoblar yo'q" va "Kitob sotaman" tugmasi chiqadi.
+- `tests/preview.ts`: `EMPTY=1` endigina ochilgan, kitobsiz bozorni ko'rsatadi.
+
 - Boshqaruvga login bilan kirish. 1-oyna: til. 2-oyna: "Kitob olaman", "Kitob sotaman", pastda kichik "🔐 Superadmin" (chatda til tugmasi yonida, ilovada yuqori o'ng burchakda). Bosilsa login so'raladi.
 - Login faqat xodim akkauntini ochadi. Begona odam to'g'ri loginni bilsa ham "noto'g'ri" javobini oladi. Login kiritilmaguncha bot va API xodimni oddiy foydalanuvchi deb ko'radi: `/api/admin` manzillari 404.
 - Chatda login yozilgan xabar darhol o'chiriladi. 5 marta xato: 15 daqiqa qulf va superadminga xabar. Har urinish jurnalda. Login 12 soat amal qiladi, "Boshqaruvdan chiqish" tugmasi bor.
