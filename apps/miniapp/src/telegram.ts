@@ -3,9 +3,13 @@ interface WebApp {
   /** t.me/bot?startapp=seller_orders havolasidan keladi. */
   initDataUnsafe?: { start_param?: string };
   colorScheme: 'light' | 'dark';
-  onEvent(event: 'themeChanged', cb: () => void): void;
+  platform: string;
+  isFullscreen?: boolean;
+  onEvent(event: 'themeChanged' | 'fullscreenChanged' | 'fullscreenFailed', cb: () => void): void;
   ready(): void;
   expand(): void;
+  requestFullscreen?(): void;
+  disableVerticalSwipes?(): void;
   close(): void;
   isVersionAtLeast(version: string): boolean;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
@@ -40,3 +44,21 @@ export const buzz = () => tg?.isVersionAtLeast('6.1') && tg.HapticFeedback.notif
 const syncScheme = () => document.documentElement.style.setProperty('color-scheme', tg?.colorScheme ?? 'light');
 syncScheme();
 tg?.onEvent('themeChanged', syncScheme);
+
+/**
+ * Telefonda ilova butun ekranni egallaydi va pastga surilganda yopilib ketmaydi.
+ * Kompyuterda to'liq ekran qilinmaydi: u yerda oyna o'zi katta.
+ * Telegram yuqori tugmalari (Yopish, ...) ostidagi joy --tg-safe-area-* va --tg-content-safe-area-* o'zgaruvchilarida keladi: CSS shularni hisobga oladi.
+ */
+export function fillScreen(): void {
+  if (!tg) return;
+  tg.expand();
+  if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes?.();
+  const phone = ['ios', 'android', 'android_x'].includes(tg.platform);
+  if (phone && tg.isVersionAtLeast('8.0') && !tg.isFullscreen) {
+    try { tg.requestFullscreen?.(); } catch { /* eski ilova: oddiy kengaytirilgan holat qoladi */ }
+  }
+  const mark = () => document.documentElement.classList.toggle('full', Boolean(tg.isFullscreen));
+  mark();
+  if (tg.isVersionAtLeast('8.0')) tg.onEvent('fullscreenChanged', mark);
+}

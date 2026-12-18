@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import type { Me, MemberRole, Offer, OwnShop } from '@kb/contracts';
 import { api, features, login, setTexts, t, useLoad } from './api.ts';
 import { Buyer } from './catalog.tsx';
-import { hasBackButton, tg, startPath } from './telegram.ts';
+import { hasBackButton, fillScreen, tg, startPath } from './telegram.ts';
 import { TabBar } from './tabbar.tsx';
 import { Field, Problem } from './ui.tsx';
 import './style.css';
@@ -36,7 +36,7 @@ function App() {
   }, []);
   useEffect(() => {
     tg?.ready();
-    tg?.expand();
+    fillScreen();
     if (tg?.initData) void start();
   }, [start]);
 
